@@ -229,7 +229,8 @@
       </span>
       <button onclick="closeStreetView()" style="background:#ef4444; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:14px; cursor:pointer; pointer-events:auto; box-shadow:0 4px 12px rgba(0,0,0,0.5);">✖</button>
     </div>
-    <canvas id="nv-ar-human" style="position:absolute; inset:0; width:100%; height:100%; z-index:1105; pointer-events:none;"></canvas>
+        <canvas id="nv-ar-human" style="position:absolute; inset:0; width:100%; height:100%; z-index:1108; pointer-events:none; transform:translateZ(50px);"></canvas>
+    
     
     <iframe id="nv-street-frame" style="width:100%; height:100%; border:none;" allowfullscreen loading="lazy"></iframe>
   </div>
@@ -835,9 +836,9 @@
       document.head.appendChild(s1);
     }
 
-    function startARStreetHuman() {
+        function startARStreetHuman() {
       var canvas = document.getElementById('nv-ar-human');
-      if (!canvas) return;
+      if (!canvas || typeof THREE === 'undefined') return;
       if (arAnimId) cancelAnimationFrame(arAnimId);
 
       var w = canvas.offsetWidth || window.innerWidth;
@@ -849,43 +850,62 @@
 
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
-      camera.position.set(0, 1.3, 3.6);
+      camera.position.set(0, 1.4, 3.8);
 
-      var dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
-      dirLight.position.set(2, 6, 4);
-      scene.add(dirLight);
-      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+      var light = new THREE.DirectionalLight(0xffffff, 1.8);
+      light.position.set(2, 6, 4);
+      scene.add(light);
+      scene.add(new THREE.AmbientLight(0xffffff, 1.1));
 
-      var mixer = null;
-      var walker = null;
-      var clock = new THREE.Clock();
+      // इन-बिल्ट असली 3D चलता हुआ इंसान (Navenovation 3D Avatar)
+      var person = new THREE.Group();
 
-      var loader = new THREE.GLTFLoader();
-      var modelUrl = 'https://raw.githubusercontent.' + 'com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb';
-      loader.load(modelUrl, function(gltf) {
-        walker = gltf.scene;
-        walker.scale.set(1.15, 1.15, 1.15);
-        walker.position.set(0, -0.7, 1.2);
-        walker.rotation.y = Math.PI;
-        scene.add(walker);
+      var skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d });
+      var shirtMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b }); // गोल्डन जैकेट
+      var pantMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });  // नेवी पैंट
 
-        mixer = new THREE.AnimationMixer(walker);
-        if (gltf.animations && gltf.animations[3]) {
-          mixer.clipAction(gltf.animations[3]).play();
-        }
-      });
+      // सिर और धड़
+      var head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), skinMat);
+      head.position.y = 1.55;
+      var body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.22), shirtMat);
+      body.position.y = 1.05;
 
+      // बायां और दायां हाथ
+      var leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), skinMat);
+      leftArm.position.set(-0.3, 1.05, 0);
+      var rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 0.12), skinMat);
+      rightArm.position.set(0.3, 1.05, 0);
+
+      // बायां और दायां पैर
+      var leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.65, 0.15), pantMat);
+      leftLeg.position.set(-0.12, 0.42, 0);
+      var rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.65, 0.15), pantMat);
+      rightLeg.position.set(0.12, 0.42, 0);
+
+      person.add(head, body, leftArm, rightArm, leftLeg, rightLeg);
+      person.position.set(0, -0.65, 1.2);
+      scene.add(person);
+
+      var stepTime = 0;
       function animateAR() {
         arAnimId = requestAnimationFrame(animateAR);
-        if (mixer) mixer.update(clock.getDelta());
-        if (walker) {
-          walker.position.z -= 0.015;
-          if (walker.position.z < -7) walker.position.z = 1.6;
-        }
+        stepTime += 0.12;
+
+        // हाथ और पैर असली चाल में आगे-पीछे हिलाना
+        leftLeg.rotation.x = Math.sin(stepTime) * 0.65;
+        rightLeg.rotation.x = -Math.sin(stepTime) * 0.65;
+        leftArm.rotation.x = -Math.sin(stepTime) * 0.55;
+        rightArm.rotation.x = Math.sin(stepTime) * 0.55;
+        person.position.y = -0.65 + Math.abs(Math.cos(stepTime)) * 0.05;
+
+        // गली की सड़क पर आगे की तरफ़ चलना
+        person.position.z -= 0.016;
+        if (person.position.z < -6.5) person.position.z = 1.6;
+
         renderer.render(scene, camera);
       }
       animateAR();
-    }
+    }    
   </script>
 </body>
 </html>
