@@ -167,6 +167,9 @@
     }
 
   </style>
+    <script src="https://unpkg.com"></script>
+  <script src="https://unpkg.com"></script>
+  
 </head>
 <body>
   <!-- CINEMATIC LOGO SPLASH SCREEN -->
@@ -366,6 +369,7 @@
 
       map.on('style.load', function() {
         enableReal3DWorld();
+        addReal3DHuman();
         if (savedRouteGeo) {
           drawRouteOnMap(savedRouteGeo);
         }
@@ -793,6 +797,78 @@
       frame.src = "https://maps.google." + "com/maps?q=&layer=c&cbll=" + lat + "," + lng + "&cbp=11,0,0,0,0&output=svembed";
       box.style.display = "block";
     }
+        // असली 3D चलते हुए इंसान (3D GLB Model) को मैप पर उतारने का इंजन
+    function addReal3DHuman() {
+      if (map.getLayer('3d-human-layer')) return;
+
+      var modelOrigin = [defaultLng, defaultLat];
+      var modelAltitude = 0;
+      var modelRotate = [Math.PI / 2, 0, 0];
+      var modelAsMercator = maplibregl.MercatorCoordinate.fromLngLat(modelOrigin, modelAltitude);
+      var modelScale = modelAsMercator.meterInMercatorCoordinateUnits() * 3.5; // इंसान का 3D साइज
+
+      var camera = new THREE.Camera();
+      var scene = new THREE.Scene();
+      var clock = new THREE.Clock();
+      var mixer = null;
+      var humanModel = null;
+
+      // 3D इंसान पर सूरज की रोशनी डालना
+      var light1 = new THREE.DirectionalLight(0xffffff, 1.5);
+      light1.position.set(0, -70, 100).normalize();
+      scene.add(light1);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+
+      // असली 3D चलता हुआ इंसान (.glb) लोड करना
+      var loader = new THREE.GLTFLoader();
+      loader.load('https://threejs.org', function(gltf) {
+        humanModel = gltf.scene;
+        scene.add(humanModel);
+
+        // चलने (Walk) वाला एनीमेशन चालू करना
+        mixer = new THREE.AnimationMixer(humanModel);
+        if (gltf.animations && gltf.animations[3]) {
+          mixer.clipAction(gltf.animations[3]).play(); // Walk Animation
+        }
+      });
+
+      var custom3DLayer = {
+        id: '3d-human-layer',
+        type: 'custom',
+        renderingMode: '3d',
+        onAdd: function(map, gl) {
+          this.renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
+          this.renderer.autoClear = false;
+        },
+        render: function(gl, matrix) {
+          if (mixer) mixer.update(clock.getDelta());
+
+          // 3D इंसान को आगे की तरफ़ धीरे-धीरे चलाना
+          if (humanModel) {
+            modelOrigin[1] += 0.0000008; // उत्तर दिशा में कदम बढ़ाना
+            modelAsMercator = maplibregl.MercatorCoordinate.fromLngLat(modelOrigin, modelAltitude);
+          }
+
+          var rotationX = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), modelRotate[0]);
+          var rotationY = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(0, 1, 0), modelRotate[1]);
+          var rotationZ = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(0, 0, 1), modelRotate[2]);
+
+          var m = new THREE.Matrix4().fromArray(matrix);
+          var l = new THREE.Matrix4()
+            .makeTranslation(modelAsMercator.x, modelAsMercator.y, modelAsMercator.z)
+            .scale(new THREE.Vector3(modelScale, -modelScale, modelScale))
+            .multiply(rotationX).multiply(rotationY).multiply(rotationZ);
+
+          camera.projectionMatrix = m.multiply(l);
+          this.renderer.resetState();
+          this.renderer.render(scene, camera);
+          map.triggerRepaint();
+        }
+      };
+
+      map.addLayer(custom3DLayer);
+    }
+
 
     function closeStreetView() {
       document.getElementById('nv-street-box').style.display = "none";
