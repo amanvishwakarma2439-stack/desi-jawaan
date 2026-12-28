@@ -253,6 +253,8 @@
         <button class="chip" onclick="askAI('🔧 नल ठीक कराना है')">🔧 नल / प्लंबर</button>
         <button class="chip" onclick="askAI('💰 ₹500 में मेरी कमाई कितनी होगी?')">💰 कमाई हिसाब</button>
         <button class="chip" onclick="askAI('🟢 मुझे काम चाहिए')">🟢 काम चाहिए</button>
+        <button class="chip" onclick="askAI('📋 सभी सेवाओं का रेट कार्ड क्या है?')">📋 रेट कार्ड</button>
+        
       </div>
 
       <div style="display:flex; gap:6px;">
@@ -1130,7 +1132,6 @@
       inp.value = "";
       askAI(text);
     }
-
     function askAI(userText) {
       var chat = document.getElementById('ai-chat-box');
       var uBubble = document.createElement('div');
@@ -1138,56 +1139,81 @@
       uBubble.innerText = userText;
       chat.appendChild(uBubble);
 
-      var q = userText.toLowerCase();
+      var q = userText.toLowerCase().trim();
+      var savedName = localStorage.getItem("dj_name") || "दोस्त";
       var reply = "";
       var speakText = "";
       var targetSkill = null;
       var actionBtnHtml = "";
       var numMatch = userText.match(/\d+/);
 
-      if (q.includes("नज़दीकी") || q.includes("najdiki") || q.includes("पास") || q.includes("कौन है") || q.includes("live")) {
-        if (cachedLiveWorkers && cachedLiveWorkers.length > 0) {
-          var topW = cachedLiveWorkers[0];
-          reply = "अभी आपके सबसे नज़दीक <b>" + topW.name + "</b> (" + topW.skill + ") मात्र <b>" + topW.metrics.label + "</b> दूर लाइव हैं! कुल <b>" + cachedLiveWorkers.length + "</b> जवान ऑनलाइन हैं।";
-          speakText = "अभी आपके सबसे नज़दीक " + topW.name + " मात्र " + topW.metrics.label + " दूर लाइव हैं।";
-          actionBtnHtml = '<button onclick="openWhatsApp(\'' + topW.phone + '\',\'' + topW.name + '\',\'' + topW.skill + '\',' + topW.rate + ')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#10b981; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">💬 सीधे ' + topW.name + ' को बुक करें (₹' + topW.rate + ')</button>';
-        } else {
-          reply = "अभी डेटाबेस में कोई जवान लाइव नहीं दिख रहा है, लेकिन आप खुद <b>काम चाहिए</b> में जाकर लाइव हो सकते हैं!";
-          speakText = "अभी कोई जवान लाइव नहीं दिख रहा है।";
-        }
-      } else if ((q.includes("कमाई") || q.includes("हिसाब") || q.includes("फीस") || q.includes("रुपये") || q.includes("₹")) && numMatch) {
+      // 1. अभिवादन (Hello / Hi / Namaste)
+      if (/^(hi|hello|hey|namaste|नमस्ते|हाय|हेलो|pranam|राम राम)/.test(q)) {
+        reply = "नमस्ते <b>" + savedName + "</b>! 🙏 मैं <b>Navenovation AI</b> हूँ। आप मुझसे पूछ सकते हैं:<br>• <i>नज़दीकी जवान कौन है?</i><br>• <i>बिजली या नल मिस्त्री का रेट क्या है?</i><br>• <i>₹500 में मेरी कमाई कितनी होगी?</i>";
+        speakText = "नमस्ते " + savedName + "! बताइए मैं आपकी क्या सहायता कर सकता हूँ?";
+      }
+      // 2. रेट लिस्ट और शुल्क (Rate / Price / Charge)
+      else if (q.includes("रेट") || q.includes("rate") || q.includes("charge") || q.includes("फीस") || q.includes("पैसा") || q.includes("खर्च")) {
+        reply = "📋 <b>DESI JAWAAN शुरुआती रेट कार्ड:</b><br>• ⚡ बिजली मिस्त्री: <b>₹200</b><br>• 🔧 नल / प्लंबर: <b>₹200</b><br>• 🛵 डिलीवरी: <b>₹100</b><br>• 🛠️ सामान्य मदद / दुकान: <b>₹150</b><br>• 📚 होम ट्यूशन / पढ़ाई: <b>₹250</b>";
+        speakText = "बिजली और नल सेवा 200 रुपये से, डिलीवरी 100 रुपये से, और पढ़ाई 250 रुपये से शुरू होती है।";
+      }
+      // 3. कमाई कैलकुलेटर (90/10 Split)
+      else if ((q.includes("कमाई") || q.includes("हिसाब") || q.includes("रुपये") || q.includes("₹") || q.includes("90")) && numMatch) {
         var amt = parseInt(numMatch[0], 10);
         var comm = Math.round(amt * 0.10);
         var earn = amt - comm;
-        reply = "💰 <b>₹" + amt + "</b> के काम में:<br>• जवान की सीधी कमाई (90%): <b style='color:#34d399;'>₹" + earn + "</b><br>• Navenovation प्लेटफॉर्म शुल्क (10%): <b style='color:#fbbf24;'>₹" + comm + "</b>";
-        speakText = amt + " रुपये के काम में जवान को " + earn + " रुपये मिलेंगे और केवल " + comm + " रुपये प्लेटफॉर्म शुल्क लगेगा।";
-      } else if (q.includes("बिजली") || q.includes("bijli") || q.includes("पंखा") || q.includes("लाइट") || q.includes("electric")) {
+        reply = "💰 <b>₹" + amt + "</b> के काम का पारदर्शी हिसाब:<br>• जवान की सीधी कमाई (90%): <b style='color:#34d399;'>₹" + earn + "</b><br>• Navenovation शुल्क (10%): <b style='color:#fbbf24;'>₹" + comm + "</b>";
+        speakText = amt + " रुपये के काम में जवान को " + earn + " रुपये मिलेंगे।";
+      }
+      // 4. नज़दीकी लाइव जवान स्कैनर
+      else if (q.includes("नज़दीकी") || q.includes("najdiki") || q.includes("पास") || q.includes("कौन है") || q.includes("live")) {
+        if (cachedLiveWorkers && cachedLiveWorkers.length > 0) {
+          var topW = cachedLiveWorkers[0];
+          reply = "📍 आपके सबसे नज़दीक <b>" + topW.name + "</b> (" + topW.skill + ") मात्र <b>" + topW.metrics.label + "</b> दूर लाइव हैं! कुल <b>" + cachedLiveWorkers.length + "</b> जवान ऑनलाइन हैं।";
+          speakText = "आपके सबसे नज़दीक " + topW.name + " मात्र " + topW.metrics.label + " दूर लाइव हैं।";
+          actionBtnHtml = '<button onclick="openWhatsApp(\'' + topW.phone + '\',\'' + topW.name + '\',\'' + topW.skill + '\',' + topW.rate + ')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#10b981; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">💬 सीधे ' + topW.name + ' को बुक करें (₹' + topW.rate + ')</button>';
+        } else {
+          reply = "अभी कोई जवान लाइव नहीं दिख रहा है। आप चाहें तो <b>काम चाहिए</b> में जाकर खुद लाइव हो सकते हैं!";
+          speakText = "अभी कोई जवान लाइव नहीं दिख रहा है।";
+        }
+      }
+      // 5. अलग-अलग सेवाएं (बिजली, नल, डिलीवरी, पढ़ाई, दुकान)
+      else if (q.includes("बिजली") || q.includes("bijli") || q.includes("पंखा") || q.includes("लाइट") || q.includes("electric")) {
         targetSkill = "⚡ बिजली";
-        reply = "समझ गया! आपको <b>⚡ बिजली मिस्त्री</b> चाहिए। मैंने आपके नज़दीकी लाइव इलेक्ट्रीशियन फ़िल्टर कर दिए हैं।";
+        reply = "समझ गया! मैंने आपके नज़दीकी लाइव <b>⚡ बिजली मिस्त्री</b> फ़िल्टर कर दिए हैं।";
         speakText = "मैंने आपके नज़दीकी लाइव बिजली मिस्त्री फ़िल्टर कर दिए हैं।";
       } else if (q.includes("नल") || q.includes("nal") || q.includes("पानी") || q.includes("टंकी") || q.includes("plumb")) {
         targetSkill = "🔧 नल";
-        reply = "ठीक है! मैं आपके इलाके में उपलब्ध सबसे नज़दीकी <b>🔧 नल / प्लंबर जवान</b> दिखा रहा हूँ।";
+        reply = "ठीक है! मैं आपके इलाके में उपलब्ध <b>🔧 नल / प्लंबर जवान</b> दिखा रहा हूँ।";
         speakText = "आपके इलाके में उपलब्ध नल और प्लंबर जवान तैयार हैं।";
       } else if (q.includes("डिलीवरी") || q.includes("delivery") || q.includes("सामान") || q.includes("पार्सल")) {
         targetSkill = "🛵 डिलीवरी";
         reply = "बिल्कुल! तेज़ <b>🛵 डिलीवरी जवान</b> की लाइव लिस्ट तैयार है।";
         speakText = "तेज़ डिलीवरी जवान की लाइव लिस्ट तैयार है।";
-      } else if (q.includes("काम चाहिए") || q.includes("नौकरी") || q.includes("kaam") || q.includes("जवान बनना") || q.includes("खुद काम")) {
-        reply = "शानदार! देशी जवान बनकर आप अपनी कमाई का <b>पूरा 90% हिस्सा</b> रखते हैं। ड्यूटी शुरू करने के लिए नीचे दबाएं:";
-        speakText = "शानदार! देशी जवान बनकर आप अपनी कमाई का पूरा 90 प्रतिशत हिस्सा रखते हैं।";
+      } else if (q.includes("पढ़ाई") || q.includes("ट्यूशन") || q.includes("padhai") || q.includes("teacher")) {
+        targetSkill = "📚 पढ़ाई";
+        reply = "मैंने आपके पास उपलब्ध <b>📚 पढ़ाई / होम ट्यूटर जवान</b> ढूंढ लिए हैं।";
+        speakText = "होम ट्यूटर जवानों की सूची तैयार है।";
+      }
+      // 6. काम चाहिए / जवान बनना
+      else if (q.includes("काम चाहिए") || q.includes("नौकरी") || q.includes("kaam") || q.includes("जवान बनना") || q.includes("खुद काम")) {
+        reply = "शानदार <b>" + savedName + "</b>! देशी जवान बनकर आप अपनी कमाई का <b>पूरा 90% हिस्सा</b> रखते हैं। ड्यूटी शुरू करने के लिए नीचे दबाएं:";
+        speakText = "देशी जवान बनकर आप अपनी कमाई का पूरा 90 प्रतिशत हिस्सा रखते हैं।";
         actionBtnHtml = '<button onclick="switchMode(\'worker\')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#10b981; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">🟢 अभी काम शुरू करें (GO LIVE)</button>';
-      } else if (q.includes("आधार") || q.includes("kyc") || q.includes("फेस") || q.includes("प्रोफ़ाइल")) {
+      }
+      // 7. प्रोफ़ाइल / आधार / फेस लॉक
+      else if (q.includes("आधार") || q.includes("kyc") || q.includes("फेस") || q.includes("प्रोफ़ाइल")) {
         reply = "आप अपनी डिजिटल ID, आधार KYC और लाइव फेस लॉक प्रोफ़ाइल सेक्शन में सेट कर सकते हैं:";
-        speakText = "आप अपनी डिजिटल आईडी, आधार केवाईसी और फेस लॉक प्रोफ़ाइल में सेट कर सकते हैं।";
+        speakText = "आप अपनी डिजिटल आईडी और फेस लॉक प्रोफ़ाइल में सेट कर सकते हैं।";
         actionBtnHtml = '<button onclick="switchMode(\'profile\')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#3b82f6; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">👤 प्रोफ़ाइल व फेस लॉक खोलें</button>';
-      } else {
-        targetSkill = "ALL";
-        reply = "मैं आपके नज़दीक उपलब्ध सभी लाइव <b>देशी जवानों</b> की सूची खोल रहा हूँ—आप सीधे कॉल या WhatsApp बुक कर सकते हैं।";
-        speakText = "मैं आपके नज़दीक उपलब्ध सभी लाइव देशी जवानों की सूची दिखा रहा हूँ।";
+      }
+      // 8. सामान्य बातचीत (Fallback)
+      else {
+        reply = "मैं आपकी पूरी मदद करना चाहता हूँ! कृपया थोड़ा स्पष्ट बताएं—क्या आपको <b>बिजली, नल, डिलीवरी, पढ़ाई</b> की सेवा चाहिए, या आप <b>रेट कार्ड / कमाई का हिसाब</b> जानना चाहते हैं?";
+        speakText = "कृपया बताएं क्या आपको बिजली, नल, डिलीवरी की सेवा चाहिए या आप रेट कार्ड जानना चाहते हैं?";
       }
 
-      if (targetSkill) {
+      if (targetSkill && !actionBtnHtml) {
         activeFilter = targetSkill;
         actionBtnHtml = '<button onclick="switchMode(\'customer\')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#f59e0b; color:#050811; font-weight:900; font-size:11px; cursor:pointer;">📍 लाइव जवान व 3D रास्ता देखें</button>';
       }
@@ -1201,8 +1227,7 @@
         speakAIReply(speakText);
       }, 280);
     }
-
-    function startAIVoice() {
+   function startAIVoice() {
       var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         alert("आपके ब्राउज़र में वॉइस टाइपिंग सपोर्ट नहीं है, कृपया लिखकर पूछें।");
