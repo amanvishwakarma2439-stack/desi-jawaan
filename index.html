@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DESI JAWAAN — by NAVENOVATION lite</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #050811; color: #f8fafc; height: 100vh; overflow: hidden; }
+
+    /* Center Aligned Royal Header */
+    .app-header {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;
+      background: rgba(10, 15, 30, 0.92); backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 18px;
+      padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+    .mode-pills { display: flex; background: #0f172a; padding: 3px; border-radius: 12px; border: 1px solid #1e293b; width: 100%; }
+    .mode-btn {
+      flex: 1; padding: 7px 10px; border-radius: 9px; border: none; background: transparent;
+      color: #94a3b8; font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.25s;
+    }
+    .mode-btn.active-c { background: #2563eb; color: #fff; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4); }
+    .mode-btn.active-w { background: #059669; color: #fff; box-shadow: 0 2px 10px rgba(5, 150, 105, 0.4); }
+
+    /* Map & Floating Controls */
+    #map { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .fab-group { position: fixed; top: 138px; right: 12px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+    .fab-btn {
+      width: 40px; height: 40px; border-radius: 12px; background: rgba(10, 15, 30, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.35); color: #f8fafc; font-size: 15px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+    /* 3D Radar Pins */
+    .pin-user {
+      width: 18px; height: 18px; background: #3b82f6; border: 3px solid #fff;
+      border-radius: 50%; position: relative; box-shadow: 0 0 15px #3b82f6;
+    }
+    .pin-user::after {
+      content: ''; position: absolute; inset: -10px; border-radius: 50%;
+      border: 2px solid #60a5fa; animation: radarPulse 1.8s infinite ease-out;
+    }
+    .pin-jawaan {
+      width: 22px; height: 22px; background: #10b981; border: 3px solid #fff;
+      border-radius: 50%; box-shadow: 0 0 16px #10b981; cursor: pointer;
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.5); opacity: 1; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    /* Bottom Glass Sheet */
+    .sheet {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(10, 15, 30, 0.96); backdrop-filter: blur(20px);
+      border-top: 1.5px solid rgba(245, 158, 11, 0.45); border-radius: 26px 26px 0 0;
+      padding: 12px 16px 22px; max-width: 480px; margin: 0 auto;
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.75); max-height: 52vh; overflow-y: auto;
+    }
+    .sheet-handle { width: 38px; height: 4px; background: #334155; border-radius: 4px; margin: 0 auto 12px; }
+
+    /* Chips & Cards */
+    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap; padding: 6px 13px; border-radius: 20px; border: 1px solid #1e293b;
+      background: #0f172a; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: #f59e0b; color: #050811; border-color: #f59e0b; font-weight: 900; }
+
+    .w-card {
+      background: linear-gradient(145deg, #0f172a, #162036); border: 1px solid #1e293b;
+      border-radius: 16px; padding: 13px; margin-bottom: 10px; cursor: pointer;
+    }
+    .w-card.best { border: 1.5px solid #f59e0b; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.12); }
+    .best-tag {
+      display: inline-block; background: rgba(245, 158, 11, 0.18); color: #fbbf24;
+      font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 8px; margin-bottom: 6px;
+    }
+    .tags-row { display: flex; gap: 6px; margin: 8px 0; font-size: 11px; font-weight: 800; }
+    .t-green { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 4px 8px; border-radius: 6px; }
+    .t-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; padding: 4px 8px; border-radius: 6px; }
+
+    .btn-group { display: flex; gap: 8px; margin-top: 10px; }
+    .act-btn {
+      flex: 1; padding: 10px; border: none; border-radius: 11px; font-size: 13px;
+      font-weight: 900; color: #fff; text-align: center; text-decoration: none; cursor: pointer;
+    }
+
+    /* Worker Form */
+    .grid-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .sk-item {
+      padding: 10px 4px; border-radius: 12px; border: 1px solid #1e293b; background: #0f172a;
+      color: #cbd5e1; font-size: 12px; font-weight: 700; text-align: center; cursor: pointer;
+    }
+    .sk-item.selected { border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .inp {
+      flex: 1; padding: 11px; border-radius: 11px; border: 1px solid #1e293b;
+      background: #0f172a; color: #fff; font-size: 14px; font-weight: 700; outline: none;
+    }
+    .inp:focus { border-color: #f59e0b; }
+    .split-box {
+      background: #0f172a; border: 1px solid #1e293b; border-radius: 11px;
+      padding: 9px 12px; display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 10px;
+    }
+    .go-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 13px; font-size: 15px;
+      font-weight: 900; background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #050811; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Center Aligned Royal Header -->
+  <div class="app-header">
+    <div style="text-align: center; width: 100%;">
+      <div style="font-family: 'Teko', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: 2.5px; line-height: 0.95; background: linear-gradient(90deg, #d4af37, #fef08a, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        DESI JAWAAN
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px;">
+        <span style="height: 1.5px; width: 28px; background: linear-gradient(90deg, transparent, #d4af37);"></span>
+        <span style="font-family: 'Rajdhani', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #cbd5e1;">
+          ★ BY NAVENOVATION LITE ★
+        </span>
+        <span style="height: 1.5px; width: 28px; background: linear-gradient(90deg, #d4af37, transparent);"></span>
+      </div>
+    </div>
+
+    <div class="mode-pills">
+      <button id="btn-cust" class="mode-btn active-c" onclick="switchMode('customer')">🔵 ग्राहक</button>
+      <button id="btn-work" class="mode-btn" onclick="switchMode('worker')">🟢 काम चाहिए</button>
+    </div>
+  </div>
+
+  <!-- NAVENOVATION IN-APP 360° STREET VIEW PANEL -->
+  <div id="nv-street-box" style="display:none; position:fixed; top:0; left:0; right:0; height:52vh; z-index:1100; background:#050811; border-bottom:2px solid #f59e0b; box-shadow:0 10px 30px rgba(0,0,0,0.85);">
+    <div style="position:absolute; top:10px; left:12px; right:12px; z-index:1110; display:flex; justify-content:space-between; align-items:center; pointer-events:none;">
+      <span style="background:rgba(10,15,30,0.9); border:1px solid #f59e0b; color:#fbbf24; padding:5px 12px; border-radius:20px; font-size:11px; font-weight:900; pointer-events:auto;">
+        👁️ NAVENOVATION 360° LIVE VIEW
+      </span>
+      <button onclick="closeStreetView()" style="background:#ef4444; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:14px; cursor:pointer; pointer-events:auto; box-shadow:0 4px 12px rgba(0,0,0,0.5);">✖</button>
+    </div>
+    <iframe id="nv-street-frame" style="width:100%; height:100%; border:none;" allowfullscreen loading="lazy"></iframe>
+  </div>
+
+  <!-- 3D Map Floating Controls -->
+  <div class="fab-group">
+    <button id="btn-theme" class="fab-btn" onclick="toggleTheme()" title="Theme">🌙</button>
+    <button id="btn-3d" class="fab-btn" onclick="toggle3D()" title="3D View">3D</button>
+    <button class="fab-btn" onclick="refreshApp()" title="My GPS">📍</button>
+    <button class="fab-btn" onclick="openStreetView(userLat, userLng)" title="360° Street View">🚶</button>
+  </div>
+
+  <!-- Fullscreen 3D Map -->
+  <div id="map"></div>
+
+  <!-- Bottom Interactive Sheet -->
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+
+    <!-- CUSTOMER PANEL -->
+    <div id="panel-customer">
+      <div class="chips-row">
+        <button class="chip active" onclick="filterSkill(this, 'ALL')">🌟 सभी</button>
+        <button class="chip" onclick="filterSkill(this, '⚡ बिजली')">⚡ बिजली</button>
+        <button class="chip" onclick="filterSkill(this, '🔧 नल')">🔧 नल</button>
+        <button class="chip" onclick="filterSkill(this, '🛵 डिलीवरी')">🛵 डिलीवरी</button>
+        <button class="chip" onclick="filterSkill(this, '🛠️ मदद')">🛠️ मदद</button>
+        <button class="chip" onclick="filterSkill(this, '📚 पढ़ाई')">📚 पढ़ाई</button>
+        <button class="chip" onclick="filterSkill(this, '🏪 दुकान')">🏪 दुकान</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:13px; font-weight:800; color:#fbbf24;">📍 आपके नज़दीक उपलब्ध जवान</span>
+        <span style="font-size:10px; color:#34d399; font-weight:800;">● लाइव क्लाउड 3D रडार</span>
+      </div>
+
+      <div id="list-workers">3D नक्शा और लाइव डेटा तैयार हो रहा है...</div>
+    </div>
+
+    <!-- WORKER PANEL -->
+    <div id="panel-worker" style="display:none;">
+      <div class="grid-skills">
+        <button type="button" class="sk-item selected" onclick="pickSkill(this, '⚡ बिजली', 200)">⚡ बिजली<br>₹200</button>
+        <button type="button" class="sk-item" onclick="pickSkill(this, '🔧 नल', 200)">🔧 नल<br>₹200</button>
+        <button type="button" class="sk-item" onclick="pickSkill(this, '🛵 डिलीवरी', 100)">🛵 डिलीवरी<br>₹100</button>
+        <button type="button" class="sk-item" onclick="pickSkill(this, '🛠️ मदद', 150)">🛠️ मदद<br>₹150</button>
+        <button type="button" class="sk-item" onclick="pickSkill(this, '📚 पढ़ाई', 250)">📚 पढ़ाई<br>₹250</button>
+        <button type="button" class="sk-item" onclick="pickSkill(this, '🏪 दुकान', 150)">🏪 दुकान<br>₹150</button>
+      </div>
+
+      <div class="form-row">
+        <input type="text" id="in-name" class="inp" placeholder="आपका नाम" />
+        <input type="tel" id="in-phone" class="inp" placeholder="10 अंकों का नंबर" maxlength="10" />
+        <input type="number" id="in-rate" class="inp" value="200" style="max-width:80px;" oninput="calcSplit()" />
+      </div>
+
+      <div id="box-split" class="split-box">
+        <span>आपकी कमाई (90%): <b style="color:#34d399;">₹180</b></span>
+        <span>Navenovation (10%): <b style="color:#fbbf24;">₹20</b></span>
+      </div>
+
+      <button id="btn-live" class="go-btn" onclick="saveWorker()">🟢 अभी लाइव हों (GO LIVE)</button>
+    </div>
+
+    <!-- LIVE ORDER TRACKING & OTP PANEL -->
+    <div id="panel-booking" style="display:none; text-align:center; padding:6px 0;">
+      <div style="background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#34d399; font-size:11px; font-weight:900; padding:4px 12px; border-radius:20px; display:inline-block; margin-bottom:8px;">
+        🟢 बुकिंग कन्फ़र्म • जवान रास्ते में है
+      </div>
+      <h3 id="bk-jawaan" style="font-size:18px; color:#f8fafc; margin-bottom:2px;">देशी जवान</h3>
+      <p id="bk-skill" style="font-size:12px; color:#94a3b8; margin-bottom:12px;">सेवा और शुल्क</p>
+
+      <div style="background:#0f172a; border:1.5px dashed #f59e0b; border-radius:14px; padding:12px; margin-bottom:12px;">
+        <div style="font-size:11px; color:#fbbf24; font-weight:800; margin-bottom:4px;">🔐 सुरक्षा OTP (जवान को बताएं)</div>
+        <div id="bk-otp" style="font-size:28px; font-weight:900; letter-spacing:8px; color:#fff;">0000</div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button onclick="cancelBooking()" style="flex:1; padding:12px; border-radius:11px; border:1px solid #ef4444; background:rgba(239,68,68,0.15); color:#f87171; font-weight:900; font-size:13px; cursor:pointer;">✖ रद्द करें</button>
+        <button onclick="completeBooking()" style="flex:2; padding:12px; border-radius:11px; border:none; background:linear-gradient(90deg,#10b981,#059669); color:#fff; font-weight:900; font-size:13px; cursor:pointer;">✅ काम पूरा हुआ (Pay ₹<span id="bk-pay">0</span>)</button>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    // 1. Load MapLibre GL JS
+    var cssLink = document.createElement('link');
+    cssLink.rel = 'stylesheet';
+    cssLink.href = 'https://unpkg.' + 'com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    document.head.appendChild(cssLink);
+
+    var jsScript = document.createElement('script');
+    jsScript.src = 'https://unpkg.' + 'com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    jsScript.onload = function() {
+      if (typeof start3DMap === 'function') start3DMap();
+    };
+    document.head.appendChild(jsScript);
+
+    // आपका लाइव Firebase Realtime Database URL
+    var FIREBASE_URL = "https://desi---jawaan-default-rtdb.firebaseio.com/";
+
+    // Core Variables (Barra, Kanpur)
+    var defaultLat = 26.4400;
+    var defaultLng = 80.3100;
+    var userLat = defaultLat;
+    var userLng = defaultLng;
+    var chosenSkill = "⚡ बिजली";
+    var activeFilter = "ALL";
+    var map;
+    var mapMarkers = [];
+    var isDark = true;
+    var is3D = true;
+    var savedRouteGeo = null;
+
+    // HD सैटेलाइट + 3D इमारतों वाला स्टाइल
+    var styleDark = {
+      'version': 8,
+      'sources': {
+        'google-hybrid': {
+          'type': 'raster',
+          'tiles': ['https://mt1.google.' + 'com/vt/lyrs=y&scale=2&x={x}&y={y}&z={z}'],
+          'tileSize': 256,
+          'maxzoom': 19
+        },
+        'openmaptiles': {
+          'type': 'vector',
+          'url': 'https://tiles.' + 'openfreemap.org/planet'
+        }
+      },
+      'layers': [
+        { 'id': 'g-sat-layer', 'type': 'raster', 'source': 'google-hybrid' }
+      ]
+    };
+
+    // रात वाला डार्क 3D स्टाइल
+    var styleLight = 'https://tiles.' + 'openfreemap.org/styles/dark';
+
+    // 2. Initialize Real 3D Map
+    function start3DMap() {
+      map = new maplibregl.Map({
+        container: 'map',
+        style: styleDark,
+        center: [defaultLng, defaultLat],
+        zoom: 16.8,
+        pitch: 52,
+        bearing: -20,
+        antialias: true
+      });
+
+      map.on('style.load', function() {
+        enableReal3DWorld();
+        if (savedRouteGeo) {
+          drawRouteOnMap(savedRouteGeo);
+        }
+      });
+
+      map.on('load', function() {
+        refreshApp();
+        setTimeout(checkIncomingCustomer, 1500);
+      });
+    }
+
+    // 3. 3D Lighting & Extruded Buildings
+    function enableReal3DWorld() {
+      map.setLight({
+        'anchor': 'viewport',
+        'color': isDark ? '#93c5fd' : '#ffffff',
+        'intensity': 0.55,
+        'position': [1.5, 180, 40]
+      });
+
+      if (!map.getLayer('3d-buildings') && map.getSource('openmaptiles')) {
+        map.addLayer({
+          'id': '3d-buildings',
+          'source': 'openmaptiles',
+          'source-layer': 'building',
+          'type': 'fill-extrusion',
+          'minzoom': 13,
+          'paint': {
+            'fill-extrusion-color': isDark ? '#1e293b' : '#334155',
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': 0.78,
+            'fill-extrusion-vertical-gradient': true
+          }
+        });
+      }
+    }
+
+    // 4. Toggle Theme & 3D Tilt
+    function toggleTheme() {
+      isDark = !isDark;
+      document.getElementById('btn-theme').innerText = isDark ? '🌙' : '☀️';
+      map.setStyle(isDark ? styleDark : styleLight);
+    }
+
+    function toggle3D() {
+      is3D = !is3D;
+      document.getElementById('btn-3d').innerText = is3D ? '3D' : '2D';
+      map.easeTo({ pitch: is3D ? 52 : 0, bearing: is3D ? -20 : 0, duration: 700 });
+    }
+
+    // 5. Real Road Routing Engine
+    function getRoadRoute(startLngLat, endLngLat, onDone) {
+      var api = 'https://router.project-osrm.' + 'org/route/v1/driving/' +
+                startLngLat[0] + ',' + startLngLat[1] + ';' +
+                endLngLat[0] + ',' + endLngLat[1] + '?overview=full&geometries=geojson';
+
+      fetch(api)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data && data.routes && data.routes.length > 0) {
+            var rt = data.routes[0];
+            savedRouteGeo = { 'type': 'Feature', 'geometry': rt.geometry };
+            drawRouteOnMap(savedRouteGeo);
+            if (onDone) onDone(Math.round(rt.distance), Math.max(1, Math.round(rt.duration / 60)));
+          } else {
+            throw new Error("Fallback");
+          }
+        })
+        .catch(function() {
+          savedRouteGeo = {
+            'type': 'Feature',
+            'geometry': { 'type': 'LineString', 'coordinates': [startLngLat, endLngLat] }
+          };
+          drawRouteOnMap(savedRouteGeo);
+          if (onDone) onDone(null, null);
+        });
+    }
+
+    function drawRouteOnMap(geo) {
+      if (!map || !map.isStyleLoaded()) return;
+      if (map.getSource('road-line')) {
+        map.getSource('road-line').setData(geo);
+      } else {
+        map.addSource('road-line', { 'type': 'geojson', 'data': geo });
+        map.addLayer({
+          'id': 'road-line-layer',
+          'type': 'line',
+          'source': 'road-line',
+          'layout': { 'line-join': 'round', 'line-cap': 'round' },
+          'paint': {
+            'line-color': '#f59e0b',
+            'line-width': 5
+          }
+        });
+      }
+    }
+    // 6. Mode Switcher (ग्राहक / काम चाहिए)
+    function switchMode(mode) {
+      var isCust = (mode === 'customer');
+      document.getElementById('panel-customer').style.display = isCust ? 'block' : 'none';
+      document.getElementById('panel-worker').style.display = isCust ? 'none' : 'block';
+      document.getElementById('panel-booking').style.display = 'none';
+      document.getElementById('btn-cust').className = isCust ? 'mode-btn active-c' : 'mode-btn';
+      document.getElementById('btn-work').className = !isCust ? 'mode-btn active-w' : 'mode-btn';
+
+      if (!isCust) {
+        var ph = localStorage.getItem("dj_phone");
+        var nm = localStorage.getItem("dj_name");
+        if (ph) document.getElementById('in-phone').value = ph;
+        if (nm) document.getElementById('in-name').value = nm;
+        calcSplit();
+      } else {
+        refreshApp();
+      }
+    }
+
+    // 7. Category Filter
+    function filterSkill(chipEl, skillName) {
+      var allChips = document.querySelectorAll('.chip');
+      for (var i = 0; i < allChips.length; i++) {
+        allChips[i].classList.remove('active');
+      }
+      chipEl.classList.add('active');
+      activeFilter = skillName;
+      refreshApp();
+    }
+
+    // 8. Worker Skill & 90/10 Split Calculator
+    function pickSkill(btnEl, skill, rate) {
+      var items = document.querySelectorAll('.sk-item');
+      for (var i = 0; i < items.length; i++) {
+        items[i].classList.remove('selected');
+      }
+      btnEl.classList.add('selected');
+      chosenSkill = skill;
+      document.getElementById('in-rate').value = rate;
+      calcSplit();
+    }
+
+    function calcSplit() {
+      var rate = Number(document.getElementById('in-rate').value) || 0;
+      var fee = Math.round(rate * 0.10);
+      var earn = rate - fee;
+      document.getElementById('box-split').innerHTML =
+        '<span>आपकी कमाई (90%): <b style="color:#34d399;">₹' + earn + '</b></span>' +
+        '<span>Navenovation (10%): <b style="color:#fbbf24;">₹' + fee + '</b></span>';
+    }
+
+    // 9. Straight Line Distance Helper
+    function calcDist(lat1, lon1, lat2, lon2) {
+      var R = 6371e3;
+      var p1 = lat1 * Math.PI / 180;
+      var p2 = lat2 * Math.PI / 180;
+      var dp = (lat2 - lat1) * Math.PI / 180;
+      var dl = (lon2 - lon1) * Math.PI / 180;
+      var a = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+      var m = Math.round(R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))));
+      var mins = Math.max(1, Math.round(m / 250));
+      var label = m < 1000 ? (m + " मीटर") : ((m / 1000).toFixed(2) + " किमी");
+      return { meters: m, label: label, eta: mins + " मिनट" };
+    }
+
+    // 10. Save Worker Live Location to Firebase Cloud
+    function saveWorker() {
+      var nameVal = document.getElementById('in-name').value.trim();
+      var phoneVal = document.getElementById('in-phone').value.trim();
+      var rateVal = Number(document.getElementById('in-rate').value) || 200;
+
+      if (phoneVal.length < 10) {
+        alert("कृपया 10 अंकों का सही मोबाइल नंबर डालें।");
+        return;
+      }
+
+      var finalName = nameVal ? ("देशी जवान (" + nameVal + ")") : ("देशी जवान (" + phoneVal.slice(-4) + ")");
+      localStorage.setItem("dj_phone", phoneVal);
+      if (nameVal) localStorage.setItem("dj_name", nameVal);
+
+      var btn = document.getElementById('btn-live');
+      btn.innerText = "क्लाउड सर्वर पर लाइव हो रहे हैं...";
+
+      function commitToCloud(lat, lng) {
+        var workerData = {
+          name: finalName,
+          skill: chosenSkill,
+          phone: phoneVal,
+          rate: rateVal,
+          lat: lat,
+          lng: lng,
+          updatedAt: Date.now()
+        };
+
+        var putUrl = FIREBASE_URL + "/workers/" + phoneVal + ".json";
+        fetch(putUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(workerData)
+        })
+        .then(function(res) {
+          if (!res.ok) throw new Error("Firebase Error");
+          btn.innerText = "✅ आप पूरे शहर के लिए लाइव हैं!";
+          btn.style.background = "#10b981";
+          btn.style.color = "#fff";
+          switchMode('customer');
+        })
+        .catch(function() {
+          alert("Firebase में डेटा सेव नहीं हो पाया! अपना इंटरनेट और FIREBASE_URL चेक करें।");
+          btn.innerText = "🟢 अभी लाइव हों (GO LIVE)";
+        });
+      }
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(pos) { commitToCloud(pos.coords.latitude, pos.coords.longitude); },
+          function() { commitToCloud(userLat, userLng); },
+          { enableHighAccuracy: true, timeout: 5000 }
+        );
+      } else {
+        commitToCloud(userLat, userLng);
+      }
+    }
+
+    // 11. Focus Worker & Draw Real Road Route
+    function selectWorkerRoute(wLat, wLng, idx) {
+      if (!map) return;
+      if (document.getElementById('nv-street-box').style.display === 'block') {
+        openStreetView(wLat, wLng);
+      }
+      map.flyTo({
+        center: [(userLng + wLng) / 2, (userLat + wLat) / 2],
+        zoom: 16.2,
+        pitch: is3D ? 52 : 0,
+        duration: 850
+      });
+
+      getRoadRoute([userLng, userLat], [wLng, wLat], function(roadM, roadMin) {
+        var dEl = document.getElementById('dist-' + idx);
+        var eEl = document.getElementById('eta-' + idx);
+        if (roadM !== null && dEl && eEl) {
+          var txt = roadM < 1000 ? (roadM + " मीटर (सड़क)") : ((roadM / 1000).toFixed(2) + " किमी (सड़क)");
+          dEl.innerText = "🛣️ " + txt;
+          eEl.innerText = "⏱️ " + roadMin + " मिनट";
+        }
+      });
+    }
+
+    // 12. Direct WhatsApp Booking + Live OTP Order Screen
+    function openWhatsApp(phone, name, skill, rate) {
+      var otp = Math.floor(1000 + Math.random() * 9000);
+      var baseAppUrl = window.location.href.split('?')[0];
+      var navenovationLink = baseAppUrl + "?custLat=" + userLat + "&custLng=" + userLng + "&otp=" + otp;
+
+      document.getElementById('panel-customer').style.display = 'none';
+      document.getElementById('panel-worker').style.display = 'none';
+      document.getElementById('panel-booking').style.display = 'block';
+
+      document.getElementById('bk-jawaan').innerText = name;
+      document.getElementById('bk-skill').innerText = "सेवा: " + skill + " • कुल शुल्क: ₹" + rate;
+      document.getElementById('bk-otp').innerText = otp;
+      document.getElementById('bk-pay').innerText = rate;
+
+      var text = "नमस्ते *" + name + "* जी,\n" +
+                 "मुझे *DESI JAWAAN (NAVENOVATION)* से *" + skill + "* की सेवा चाहिए।\n" +
+                 "• सुरक्षा OTP: *" + otp + "*\n" +
+                 "• तय शुल्क: ₹" + rate + "\n" +
+                 "• Navenovation लाइव मैप पर रास्ता देखें:\n" + navenovationLink;
+
+      var fullLink = "https://wa." + "me/91" + phone + "?text=" + encodeURIComponent(text);
+      window.open(fullLink, '_blank');
+    }
+
+    function cancelBooking() {
+      document.getElementById('panel-booking').style.display = 'none';
+      switchMode('customer');
+    }
+
+    function completeBooking() {
+      var amt = Number(document.getElementById('bk-pay').innerText) || 0;
+      var comm = Math.round(amt * 0.10);
+      var earn = amt - comm;
+      alert("🎉 धन्यवाद! काम सफलतापूर्वक पूरा हुआ।\n\n• देशी जवान को मिला (90%): ₹" + earn + "\n• Navenovation कमीशन (10%): ₹" + comm);
+      document.getElementById('panel-booking').style.display = 'none';
+      switchMode('customer');
+    }
+    // 13. Fetch Live Workers from Firebase Cloud & Render 3D Map
+    function refreshApp() {
+      function loadCloudWorkers(lat, lng) {
+        userLat = lat;
+        userLng = lng;
+
+        for (var i = 0; i < mapMarkers.length; i++) {
+          mapMarkers[i].remove();
+        }
+        mapMarkers = [];
+
+        if (map) {
+          map.flyTo({ center: [lng, lat], zoom: 16.8, pitch: is3D ? 52 : 0, bearing: -20 });
+
+          var uDiv = document.createElement('div');
+          uDiv.className = 'pin-user';
+          var uPin = new maplibregl.Marker({ element: uDiv })
+            .setLngLat([lng, lat])
+            .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML('<b style="color:#000;">🔵 आपकी लाइव लोकेशन</b>'))
+            .addTo(map);
+          mapMarkers.push(uPin);
+        }
+
+        var listBox = document.getElementById('list-workers');
+        listBox.innerHTML = '<div style="text-align:center; padding:18px; color:#fbbf24; font-size:13px;">☁️ लाइव देशी जवान खोजे जा रहे हैं...</div>';
+
+        fetch(FIREBASE_URL + "/workers.json")
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
+            var workers = [];
+            if (data) {
+              Object.keys(data).forEach(function(key) {
+                if (data[key] && data[key].lat && data[key].lng) {
+                  workers.push(data[key]);
+                }
+              });
+            }
+
+            if (workers.length === 0) {
+              workers = [
+                { name: "देशी जवान (राहुल - Demo)", skill: "⚡ बिजली", phone: "9876543210", rate: 200, lat: lat + 0.0008, lng: lng + 0.0006 },
+                { name: "देशी जवान (सोनू - Demo)", skill: "🔧 नल", phone: "9988776655", rate: 200, lat: lat + 0.0014, lng: lng - 0.0008 }
+              ];
+            }
+
+            if (activeFilter !== "ALL") {
+              workers = workers.filter(function(w) { return w.skill === activeFilter; });
+            }
+
+            listBox.innerHTML = "";
+            if (workers.length === 0) {
+              listBox.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8; font-size:13px;">इस श्रेणी (' + activeFilter + ') में अभी कोई जवान लाइव नहीं है।</div>';
+              return;
+            }
+
+            for (var k = 0; k < workers.length; k++) {
+              workers[k].metrics = calcDist(lat, lng, workers[k].lat, workers[k].lng);
+            }
+            workers.sort(function(a, b) { return a.metrics.meters - b.metrics.meters; });
+
+            selectWorkerRoute(workers[0].lat, workers[0].lng, 0);
+
+            for (var j = 0; j < workers.length; j++) {
+              var w = workers[j];
+
+              if (map) {
+                var wDiv = document.createElement('div');
+                wDiv.className = 'pin-jawaan';
+                var wPin = new maplibregl.Marker({ element: wDiv })
+                  .setLngLat([w.lng, w.lat])
+                  .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML('<b style="color:#000;">🟢 ' + w.name + '</b><br><span style="color:#333;">' + w.skill + ' • ' + w.metrics.label + '</span>'))
+                  .addTo(map);
+                mapMarkers.push(wPin);
+              }
+
+              var fee = Math.round(w.rate * 0.10);
+              var earn = w.rate - fee;
+
+              var card = document.createElement('div');
+              card.className = j === 0 ? "w-card best" : "w-card";
+              card.setAttribute("onclick", "selectWorkerRoute(" + w.lat + "," + w.lng + "," + j + ")");
+
+              card.innerHTML =
+                (j === 0 ? '<div class="best-tag">⭐ #1 सबसे नज़दीकी (LIVE)</div>' : '') +
+                '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                  '<strong style="font-size:15px; color:#f8fafc;">' + w.name + '</strong>' +
+                  '<span style="color:#fbbf24; font-weight:900; font-size:16px;">₹' + w.rate + '</span>' +
+                '</div>' +
+                '<div style="font-size:12px; color:#94a3b8; margin-top:4px;">सेवा: ' + w.skill + ' • जवान को: ₹' + earn + ' | कमीशन: ₹' + fee + '</div>' +
+                '<div class="tags-row">' +
+                  '<span id="dist-' + j + '" class="t-green">📍 ' + w.metrics.label + '</span>' +
+                  '<span id="eta-' + j + '" class="t-blue">⏱️ ' + w.metrics.eta + '</span>' +
+                '</div>' +
+                '<div class="btn-group" onclick="event.stopPropagation()">' +
+                  '<a class="act-btn" style="background:#2563eb;" href="tel:+91' + w.phone + '" target="_top">📞 कॉल करें</a>' +
+                  '<button class="act-btn" style="background:#10b981;" onclick="openWhatsApp(\'' + w.phone + '\',\'' + w.name + '\',\'' + w.skill + '\',' + w.rate + ')">💬 बुक करें</button>' +
+                '</div>';
+              listBox.appendChild(card);
+            }
+          })
+          .catch(function() {
+            listBox.innerHTML = '<div style="text-align:center; padding:16px; color:#f87171; font-size:13px;">⚠️ क्लाउड डेटा लोड नहीं हो सका। इंटरनेट और FIREBASE_URL चेक करें।</div>';
+          });
+      }
+
+      loadCloudWorkers(defaultLat, defaultLng);
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(pos) { loadCloudWorkers(pos.coords.latitude, pos.coords.longitude); },
+          function() { console.log("Using default location"); },
+          { enableHighAccuracy: true, timeout: 4000 }
+        );
+      }
+    }
+
+    // 14. जवान द्वारा Navenovation लिंक खोलने पर ग्राहक की लोकेशन दिखाना
+    function checkIncomingCustomer() {
+      var params = new URLSearchParams(window.location.search);
+      var cLat = parseFloat(params.get('custLat'));
+      var cLng = parseFloat(params.get('custLng'));
+      var cOtp = params.get('otp');
+
+      if (!isNaN(cLat) && !isNaN(cLng) && map) {
+        var targetEl = document.createElement('div');
+        targetEl.style.cssText = "width:26px;height:26px;background:#ef4444;border:3px solid #fbbf24;border-radius:50%;box-shadow:0 0 20px #ef4444;";
+        new maplibregl.Marker({ element: targetEl })
+          .setLngLat([cLng, cLat])
+          .setPopup(new maplibregl.Popup({ offset: 20 }).setHTML('<b style="color:#000;">🎯 ग्राहक की लोकेशन</b><br>OTP: ' + (cOtp || '')))
+          .addTo(map);
+        getRoadRoute([userLng, userLat], [cLng, cLat]);
+        map.flyTo({ center: [cLng, cLat], zoom: 17, pitch: 52 });
+      }
+    }
+
+    // 15. NAVENOVATION In-App 360° Street View
+    function openStreetView(lat, lng) {
+      var box = document.getElementById('nv-street-box');
+      var frame = document.getElementById('nv-street-frame');
+      frame.src = "https://maps.google." + "com/maps?q=&layer=c&cbll=" + lat + "," + lng + "&cbp=11,0,0,0,0&output=svembed";
+      box.style.display = "block";
+    }
+
+    function closeStreetView() {
+      document.getElementById('nv-street-box').style.display = "none";
+      document.getElementById('nv-street-frame').src = "";
+    }
+  </script>
+</body>
+</html>
