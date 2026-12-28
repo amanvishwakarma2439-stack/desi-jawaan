@@ -676,23 +676,23 @@
         var listBox = document.getElementById('list-workers');
         listBox.innerHTML = '<div style="text-align:center; padding:18px; color:#fbbf24; font-size:13px;">☁️ लाइव देशी जवान खोजे जा रहे हैं...</div>';
 
-        fetch(FIREBASE_URL + "/workers.json")
-          .then(function(res) { return res.json(); })
+                fetch(FIREBASE_URL + "/workers.json")
+          .then(function(res) {
+            if (!res.ok) throw new Error("Server Error");
+            return res.json();
+          })
           .then(function(data) {
             var workers = [];
+            var twoHoursMs = 2 * 60 * 60 * 1000;
+            var now = Date.now();
+
             if (data) {
               Object.keys(data).forEach(function(key) {
-                if (data[key] && data[key].lat && data[key].lng) {
-                  workers.push(data[key]);
+                var item = data[key];
+                if (item && item.lat && item.lng && (!item.updatedAt || (now - item.updatedAt) < twoHoursMs)) {
+                  workers.push(item);
                 }
               });
-            }
-
-            if (workers.length === 0) {
-              workers = [
-                { name: "देशी जवान (राहुल - Demo)", skill: "⚡ बिजली", phone: "9876543210", rate: 200, lat: lat + 0.0008, lng: lng + 0.0006 },
-                { name: "देशी जवान (सोनू - Demo)", skill: "🔧 नल", phone: "9988776655", rate: 200, lat: lat + 0.0014, lng: lng - 0.0008 }
-              ];
             }
 
             if (activeFilter !== "ALL") {
@@ -701,9 +701,10 @@
 
             listBox.innerHTML = "";
             if (workers.length === 0) {
-              listBox.innerHTML = '<div style="text-align:center; padding:20px; color:#94a3b8; font-size:13px;">इस श्रेणी (' + activeFilter + ') में अभी कोई जवान लाइव नहीं है।</div>';
+              listBox.innerHTML = '<div style="text-align:center; padding:22px; color:#94a3b8; font-size:13px;">📍 अभी आपके नज़दीक कोई देशी जवान लाइव नहीं है।</div>';
               return;
             }
+
 
             for (var k = 0; k < workers.length; k++) {
               workers[k].metrics = calcDist(lat, lng, workers[k].lat, workers[k].lng);
