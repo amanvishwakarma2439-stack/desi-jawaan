@@ -229,7 +229,7 @@
       </span>
       <button onclick="closeStreetView()" style="background:#ef4444; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:14px; cursor:pointer; pointer-events:auto; box-shadow:0 4px 12px rgba(0,0,0,0.5);">✖</button>
     </div>
-        <canvas id="nv-ar-human" style="position:absolute; inset:0; width:100%; height:100%; z-index:1105; pointer-events:none;"></canvas>
+    <canvas id="nv-ar-human" style="position:absolute; inset:0; width:100%; height:100%; z-index:1105; pointer-events:none;"></canvas>
     
     <iframe id="nv-street-frame" style="width:100%; height:100%; border:none;" allowfullscreen loading="lazy"></iframe>
   </div>
@@ -802,7 +802,7 @@
       }
     }
 
-        // 15. NAVENOVATION In-App 360° Street View + Live AR 3D Human
+            // 15. NAVENOVATION In-App 360° Street View + Guaranteed Live 3D Human
     var arAnimId = null;
 
     function openStreetView(lat, lng) {
@@ -810,7 +810,7 @@
       var frame = document.getElementById('nv-street-frame');
       frame.src = "https://maps.google." + "com/maps?q=&layer=c&cbll=" + lat + "," + lng + "&cbp=11,0,0,0,0&output=svembed";
       box.style.display = "block";
-      startARStreetHuman();
+      setTimeout(bootARHuman, 150);
     }
 
     function closeStreetView() {
@@ -819,23 +819,42 @@
       if (arAnimId) cancelAnimationFrame(arAnimId);
     }
 
-    // गली के दृश्य (Street View) के ऊपर असली 3D इंसान चलाने का इंजन
+    function bootARHuman() {
+      if (typeof THREE !== 'undefined' && typeof THREE.GLTFLoader !== 'undefined') {
+        startARStreetHuman();
+        return;
+      }
+      var s1 = document.createElement('script');
+      s1.src = 'https://cdnjs.cloudflare.' + 'com/ajax/libs/three.js/r128/three.min.js';
+      s1.onload = function() {
+        var s2 = document.createElement('script');
+        s2.src = 'https://cdn.jsdelivr.' + 'net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+        s2.onload = startARStreetHuman;
+        document.head.appendChild(s2);
+      };
+      document.head.appendChild(s1);
+    }
+
     function startARStreetHuman() {
       var canvas = document.getElementById('nv-ar-human');
-      if (!canvas || typeof THREE === 'undefined') return;
+      if (!canvas) return;
+      if (arAnimId) cancelAnimationFrame(arAnimId);
+
+      var w = canvas.offsetWidth || window.innerWidth;
+      var h = canvas.offsetHeight || (window.innerHeight * 0.52);
 
       var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-      renderer.setSize(canvas.clientWidth, canvas.clientHeight);
-      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
       var scene = new THREE.Scene();
-      var camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-      camera.position.set(0, 1.6, 4.2);
+      var camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+      camera.position.set(0, 1.3, 3.6);
 
-      var dirLight = new THREE.DirectionalLight(0xffffff, 1.8);
+      var dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
       dirLight.position.set(2, 6, 4);
       scene.add(dirLight);
-      scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+      scene.add(new THREE.AmbientLight(0xffffff, 1.2));
 
       var mixer = null;
       var walker = null;
@@ -845,7 +864,8 @@
       var modelUrl = 'https://raw.githubusercontent.' + 'com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb';
       loader.load(modelUrl, function(gltf) {
         walker = gltf.scene;
-        walker.position.set(0, -0.8, 1.5);
+        walker.scale.set(1.15, 1.15, 1.15);
+        walker.position.set(0, -0.7, 1.2);
         walker.rotation.y = Math.PI;
         scene.add(walker);
 
@@ -859,8 +879,8 @@
         arAnimId = requestAnimationFrame(animateAR);
         if (mixer) mixer.update(clock.getDelta());
         if (walker) {
-          walker.position.z -= 0.012;
-          if (walker.position.z < -8) walker.position.z = 2.0;
+          walker.position.z -= 0.015;
+          if (walker.position.z < -7) walker.position.z = 1.6;
         }
         renderer.render(scene, camera);
       }
