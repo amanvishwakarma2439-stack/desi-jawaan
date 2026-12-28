@@ -861,43 +861,67 @@
         var sleeveMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
         var cuffMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.7 }); // Navenovation गोल्डन कफ
 
-        function createRealisticArm(isLeft) {
-          var armGroup = new THREE.Group();
+                function createRealisticArm(isLeft) {
+          var g = new THREE.Group();
           var side = isLeft ? -1 : 1;
 
-          // कलाई और बाजू (Forearm)
-          var forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 0.65, 20), skinMat);
-          forearm.rotation.x = Math.PI / 2.3;
-          forearm.position.set(0, -0.1, 0.25);
+          // रियलिस्टिक स्किन, स्लीक कार्बन-नेवी स्लीव और चमकता गोल्डन कफ
+          var skin = new THREE.MeshStandardMaterial({ color: 0xd29360, roughness: 0.42, metalness: 0.08 });
+          var jacket = new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.35, metalness: 0.35 });
+          var gold = new THREE.MeshStandardMaterial({
+            color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.85
+          });
 
-          // स्लीव और गोल्डन कफ बैंड
-          var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.105, 0.38, 20), sleeveMat);
-          sleeve.rotation.x = Math.PI / 2.3;
-          sleeve.position.set(0, -0.18, 0.42);
+          // 1. गोलाकार और स्मूद बाजू
+          var forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.068, 0.58, 32), skin);
+          forearm.rotation.x = Math.PI / 2.25;
+          forearm.position.set(0, -0.12, 0.28);
 
-          var goldBand = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.035, 20), cuffMat);
-          goldBand.rotation.x = Math.PI / 2.3;
-          goldBand.position.set(0, -0.11, 0.26);
+          // 2. स्लीक जैकेट स्लीव और गोल्डन कफ रिंग
+          var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.088, 0.36, 32), jacket);
+          sleeve.rotation.x = Math.PI / 2.25;
+          sleeve.position.set(0, -0.20, 0.44);
 
-          // हथेली (Palm)
-          var palm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.055, 0.16), skinMat);
-          palm.position.set(0, 0.02, -0.06);
+          var cuffRing = new THREE.Mesh(new THREE.TorusGeometry(0.071, 0.009, 16, 32), gold);
+          cuffRing.rotation.x = 0.22;
+          cuffRing.position.set(0, -0.13, 0.28);
 
-          // 4 उंगलियां + अंगूठा (Articulated Fingers)
+          // 3. गोलाकार हथेली (कोई चौकोर बॉक्स नहीं)
+          var palmGeo = new THREE.SphereGeometry(0.068, 28, 20);
+          palmGeo.scale(1.05, 0.42, 1.25);
+          var palm = new THREE.Mesh(palmGeo, skin);
+          palm.position.set(0, -0.02, -0.03);
+          palm.rotation.x = 0.15;
+
+          // 4. चार मुड़ी हुई प्राकृतिक उंगलियां
+          var fingerLengths = [0.085, 0.098, 0.092, 0.074];
           for (var f = 0; f < 4; f++) {
-            var finger = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.11, 12), skinMat);
-            finger.rotation.x = Math.PI / 2.4;
-            finger.position.set((-0.045 + f * 0.03), -0.01, -0.16);
-            armGroup.add(finger);
-          }
-          var thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 0.09, 12), skinMat);
-          thumb.rotation.set(Math.PI / 2.5, 0, -side * 0.6);
-          thumb.position.set(-side * 0.075, 0.01, -0.08);
+            var fGroup = new THREE.Group();
+            var xPos = (-0.045 + f * 0.03);
 
-          armGroup.add(forearm, sleeve, goldBand, palm, thumb);
-          armGroup.position.set(side * 0.42, -0.22, 0.35);
-          return armGroup;
-        }
+            var seg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, fingerLengths[f] * 0.58, 16), skin);
+            seg1.rotation.x = Math.PI / 2.1;
+            seg1.position.set(0, -0.005, -0.025);
+
+            var seg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, fingerLengths[f] * 0.48, 16), skin);
+            seg2.rotation.x = Math.PI / 1.75;
+            seg2.position.set(0, -0.024, -0.055);
+
+            fGroup.add(seg1, seg2);
+            fGroup.position.set(xPos, -0.02, -0.09);
+            g.add(fGroup);
+          }
+
+          // 5. प्राकृतिक अंगूठा
+          var thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.015, 0.075, 16), skin);
+          thumb.rotation.set(Math.PI / 2.2, 0, -side * 0.55);
+          thumb.position.set(-side * 0.068, -0.025, -0.035);
+
+          g.add(forearm, sleeve, cuffRing, palm, thumb);
+          g.position.set(side * 0.36, -0.24, 0.42);
+          g.rotation.y = -side * 0.14;
+          return g;
+         }
 
         var handsRig = new THREE.Group();
         var leftHand = createRealisticArm(true);
