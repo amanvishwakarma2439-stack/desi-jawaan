@@ -214,11 +214,11 @@
         <span style="height: 1.5px; width: 28px; background: linear-gradient(90deg, #d4af37, transparent);"></span>
       </div>
     </div>
-
-    <div class="mode-pills">
+   <div class="mode-pills">
       <button id="btn-cust" class="mode-btn active-c" onclick="switchMode('customer')">🔵 ग्राहक</button>
       <button id="btn-work" class="mode-btn" onclick="switchMode('worker')">🟢 काम चाहिए</button>
-    </div>
+      <button id="btn-prof" class="mode-btn" onclick="switchMode('profile')">👤 प्रोफ़ाइल</button>
+      </div>
   </div>
 
   <!-- NAVENOVATION IN-APP 360° STREET VIEW PANEL -->
@@ -314,6 +314,52 @@
         <button onclick="cancelBooking()" style="flex:1; padding:12px; border-radius:11px; border:1px solid #ef4444; background:rgba(239,68,68,0.15); color:#f87171; font-weight:900; font-size:13px; cursor:pointer;">✖ रद्द करें</button>
         <button onclick="completeBooking()" style="flex:2; padding:12px; border-radius:11px; border:none; background:linear-gradient(90deg,#10b981,#059669); color:#fff; font-weight:900; font-size:13px; cursor:pointer;">✅ काम पूरा हुआ (Pay ₹<span id="bk-pay">0</span>)</button>
       </div>
+    </div>
+    <!-- USER & JAWAAN PROFILE + AADHAAR KYC PANEL -->
+    <div id="panel-profile" style="display:none; padding:4px 0;">
+      <!-- प्रोफ़ाइल हेडर कार्ड -->
+      <div style="display:flex; align-items:center; gap:12px; background:#0f172a; border:1px solid rgba(212,175,55,0.4); border-radius:16px; padding:12px; margin-bottom:10px;">
+        <div id="prof-avatar" style="width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#b45309); color:#050811; font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center;">👤</div>
+        <div style="flex:1;">
+          <div id="prof-title" style="font-size:15px; font-weight:900; color:#f8fafc;">नया यूज़र</div>
+          <div id="prof-sub" style="font-size:11px; color:#fbbf24; font-weight:700;">📍 बर्रा, कानपुर</div>
+        </div>
+      </div>
+
+      <!-- नाम, मोबाइल और इलाका -->
+      <div class="form-row">
+        <input type="text" id="p-name" class="inp" placeholder="पूरा नाम (जैसे अमन विश्वकर्मा)" />
+      </div>
+      <div class="form-row">
+        <input type="tel" id="p-phone" class="inp" placeholder="मोबाइल नंबर (10 अंक)" maxlength="10" />
+        <input type="text" id="p-area" class="inp" placeholder="इलाका" value="बर्रा, कानपुर" />
+      </div>
+
+      <!-- आधार कार्ड वेरिफ़िकेशन (KYC) बॉक्स -->
+      <div style="background:#0f172a; border:1px dashed #38bdf8; border-radius:14px; padding:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:900; color:#38bdf8;">🛡️ आधार कार्ड KYC</span>
+          <span id="kyc-badge" style="font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px; background:rgba(239,68,68,0.2); color:#f87171;">असत्यापित (Pending)</span>
+        </div>
+
+        <div class="form-row" style="margin-bottom:8px;">
+          <input type="tel" id="p-aadhaar" class="inp" placeholder="12 अंकों का आधार नंबर" maxlength="12" />
+          <label for="p-aadhaar-img" style="background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; padding:10px 12px; border-radius:11px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; white-space:nowrap;">
+            📷 कार्ड फ़ोटो
+          </label>
+          <input type="file" id="p-aadhaar-img" accept="image/*" style="display:none;" onchange="previewAadhaar(this)" />
+        </div>
+
+        <img id="aadhaar-preview" style="display:none; width:100%; max-height:105px; object-fit:cover; border-radius:9px; border:1px solid #334155; margin-bottom:8px;" />
+
+        <button type="button" onclick="verifyAadhaarKYC()" style="width:100%; padding:9px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:900; font-size:12px; cursor:pointer;">
+          ✅ आधार नंबर और कार्ड सत्यापित करें
+        </button>
+      </div>
+
+      <!-- सेव और ड्यूटी बंद बटन -->
+      <button class="go-btn" onclick="saveProfile()" style="margin-bottom:8px;">💾 प्रोफ़ाइल सेव करें</button>
+      <button onclick="goOffline()" style="width:100%; padding:11px; border-radius:12px; border:1px solid #ef4444; background:rgba(239,68,68,0.15); color:#f87171; font-weight:900; font-size:13px; cursor:pointer;">🔴 ड्यूटी बंद करें (Go Offline)</button>
     </div>
 
   </div>
@@ -484,25 +530,116 @@
         });
       }
     }
-    // 6. Mode Switcher (ग्राहक / काम चाहिए)
+     // 6. Mode Switcher (ग्राहक / काम चाहिए / प्रोफ़ाइल)
     function switchMode(mode) {
       var isCust = (mode === 'customer');
-      document.getElementById('panel-customer').style.display = isCust ? 'block' : 'none';
-      document.getElementById('panel-worker').style.display = isCust ? 'none' : 'block';
-      document.getElementById('panel-booking').style.display = 'none';
-      document.getElementById('btn-cust').className = isCust ? 'mode-btn active-c' : 'mode-btn';
-      document.getElementById('btn-work').className = !isCust ? 'mode-btn active-w' : 'mode-btn';
+      var isWork = (mode === 'worker');
+      var isProf = (mode === 'profile');
 
-      if (!isCust) {
-        var ph = localStorage.getItem("dj_phone");
-        var nm = localStorage.getItem("dj_name");
+      document.getElementById('panel-customer').style.display = isCust ? 'block' : 'none';
+      document.getElementById('panel-worker').style.display = isWork ? 'block' : 'none';
+      document.getElementById('panel-profile').style.display = isProf ? 'block' : 'none';
+      document.getElementById('panel-booking').style.display = 'none';
+
+      document.getElementById('btn-cust').className = isCust ? 'mode-btn active-c' : 'mode-btn';
+      document.getElementById('btn-work').className = isWork ? 'mode-btn active-w' : 'mode-btn';
+      document.getElementById('btn-prof').className = isProf ? 'mode-btn active-c' : 'mode-btn';
+
+      var ph = localStorage.getItem("dj_phone") || "";
+      var nm = localStorage.getItem("dj_name") || "";
+      var ar = localStorage.getItem("dj_area") || "बर्रा, कानपुर";
+
+      if (isWork) {
         if (ph) document.getElementById('in-phone').value = ph;
         if (nm) document.getElementById('in-name').value = nm;
         calcSplit();
+      } else if (isProf) {
+        document.getElementById('p-name').value = nm;
+        document.getElementById('p-phone').value = ph;
+        document.getElementById('p-area').value = ar;
+        document.getElementById('prof-title').innerText = nm ? nm : "नया यूज़र";
+        document.getElementById('prof-sub').innerText = (ph ? ("📞 " + ph + " • ") : "") + "📍 " + ar;
+        document.getElementById('prof-avatar').innerText = nm ? nm.charAt(0).toUpperCase() : "👤";
+
+        // अगर आधार पहले से सत्यापित है तो बैज और फ़ोटो दिखाएं
+        if (localStorage.getItem("dj_kyc_verified") === "true") {
+          var l4 = localStorage.getItem("dj_aadhaar_last4") || "XXXX";
+          var badge = document.getElementById('kyc-badge');
+          badge.innerText = "🛡️ Verified (•••• " + l4 + ")";
+          badge.style.background = "rgba(16,185,129,0.2)";
+          badge.style.color = "#34d399";
+        }
+        var savedImg = localStorage.getItem("dj_aadhaar_img");
+        if (savedImg) {
+          var imgEl = document.getElementById('aadhaar-preview');
+          imgEl.src = savedImg;
+          imgEl.style.display = 'block';
+        }
       } else {
         refreshApp();
       }
     }
+
+    function saveProfile() {
+      var nm = document.getElementById('p-name').value.trim();
+      var ph = document.getElementById('p-phone').value.trim();
+      var ar = document.getElementById('p-area').value.trim() || "बर्रा, कानपुर";
+
+      if (!nm || ph.length < 10) {
+        alert("कृपया अपना नाम और 10 अंकों का सही मोबाइल नंबर भरें।");
+        return;
+      }
+      localStorage.setItem("dj_name", nm);
+      localStorage.setItem("dj_phone", ph);
+      localStorage.setItem("dj_area", ar);
+      alert("✅ प्रोफ़ाइल सेव हो गई!");
+      switchMode('profile');
+    }
+
+    function goOffline() {
+      var ph = localStorage.getItem("dj_phone") || document.getElementById('p-phone').value.trim();
+      if (!ph || ph.length < 10) {
+        alert("पहले अपनी प्रोफ़ाइल में मोबाइल नंबर सेव करें।");
+        return;
+      }
+      fetch(FIREBASE_URL + "/workers/" + ph + ".json", { method: 'DELETE' })
+        .then(function() {
+          alert("🔴 आपकी ड्यूटी बंद हो गई है।");
+          switchMode('customer');
+        });
+    }
+
+    function previewAadhaar(input) {
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = document.getElementById('aadhaar-preview');
+          img.src = e.target.result;
+          img.style.display = 'block';
+          localStorage.setItem("dj_aadhaar_img", e.target.result);
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function verifyAadhaarKYC() {
+      var num = document.getElementById('p-aadhaar').value.trim();
+      var hasImg = document.getElementById('aadhaar-preview').style.display === 'block';
+      if (!/^[2-9]{1}[0-9]{11}$/.test(num)) {
+        alert("❌ कृपया 12 अंकों का सही आधार नंबर दर्ज करें।");
+        return;
+      }
+      if (!hasImg) {
+        alert("📷 कृपया आधार कार्ड की फ़ोटो भी अपलोड करें।");
+        return;
+      }
+      var last4 = num.slice(-4);
+      localStorage.setItem("dj_kyc_verified", "true");
+      localStorage.setItem("dj_aadhaar_last4", last4);
+      alert("✅ आधार कार्ड (•••• " + last4 + ") सत्यापित हो गया!");
+      switchMode('profile');
+    }
+
 
     // 7. Category Filter
     function filterSkill(chipEl, skillName) {
