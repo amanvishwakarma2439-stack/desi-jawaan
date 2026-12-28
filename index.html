@@ -229,7 +229,7 @@
       </span>
       <button onclick="closeStreetView()" style="background:#ef4444; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:14px; cursor:pointer; pointer-events:auto; box-shadow:0 4px 12px rgba(0,0,0,0.5);">✖</button>
     </div>
-        <canvas id="nv-ar-human" style="position:absolute; inset:0; width:100%; height:100%; z-index:1108; pointer-events:none; transform:translateZ(50px);"></canvas>
+        
     
     
     <iframe id="nv-street-frame" style="width:100%; height:100%; border:none;" allowfullscreen loading="lazy"></iframe>
@@ -245,6 +245,9 @@
 
   <!-- Fullscreen 3D Map -->
   <div id="map"></div>
+    <!-- NAVENOVATION FIRST-PERSON 3D HANDS OVERLAY -->
+  <canvas id="nv-fpv-hands" style="position:fixed; bottom:38vh; left:0; right:0; width:100%; height:36vh; z-index:950; pointer-events:none;"></canvas>
+  
 
   <!-- Bottom Interactive Sheet -->
   <div class="sheet">
@@ -382,6 +385,8 @@
 
       map.on('style.load', function() {
         enableReal3DWorld();
+        initFirstPersonHands();
+        
         addReal3DHuman();
         if (savedRouteGeo) {
           drawRouteOnMap(savedRouteGeo);
@@ -819,6 +824,137 @@
       document.getElementById('nv-street-frame').src = "";
       if (arAnimId) cancelAnimationFrame(arAnimId);
     }
+        // NAVENOVATION First-Person Realistic 3D Walking Hands (Camera & Map Synced)
+    function initFirstPersonHands() {
+      function bootHands() {
+        if (typeof THREE === 'undefined') {
+          var s = document.createElement('script');
+          s.src = 'https://cdnjs.cloudflare.' + 'com/ajax/libs/three.js/r128/three.min.js';
+          s.onload = buildHandsScene;
+          document.head.appendChild(s);
+        } else {
+          buildHandsScene();
+        }
+      }
+
+      function buildHandsScene() {
+        var canvas = document.getElementById('nv-fpv-hands');
+        if (!canvas) return;
+
+        var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(50, canvas.clientWidth / canvas.clientHeight, 0.1, 20);
+        camera.position.set(0, 0.2, 1.35);
+        camera.lookAt(0, -0.1, -1);
+
+        // प्रोफेशनल स्टूडियो और डे-लाइट रोशनी
+        var keyLight = new THREE.DirectionalLight(0xfff7ed, 1.7);
+        keyLight.position.set(2, 4, 3);
+        scene.add(keyLight);
+        scene.add(new THREE.AmbientLight(0xdbeafe, 1.0));
+
+        // असली त्वचा (Realistic Warm Skin) और गोल्डन-नेवी स्लीव मटेरियल
+        var skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b66, roughness: 0.48, metalness: 0.05 });
+        var sleeveMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 });
+        var cuffMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.7 }); // Navenovation गोल्डन कफ
+
+        function createRealisticArm(isLeft) {
+          var armGroup = new THREE.Group();
+          var side = isLeft ? -1 : 1;
+
+          // कलाई और बाजू (Forearm)
+          var forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 0.65, 20), skinMat);
+          forearm.rotation.x = Math.PI / 2.3;
+          forearm.position.set(0, -0.1, 0.25);
+
+          // स्लीव और गोल्डन कफ बैंड
+          var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.105, 0.38, 20), sleeveMat);
+          sleeve.rotation.x = Math.PI / 2.3;
+          sleeve.position.set(0, -0.18, 0.42);
+
+          var goldBand = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.035, 20), cuffMat);
+          goldBand.rotation.x = Math.PI / 2.3;
+          goldBand.position.set(0, -0.11, 0.26);
+
+          // हथेली (Palm)
+          var palm = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.055, 0.16), skinMat);
+          palm.position.set(0, 0.02, -0.06);
+
+          // 4 उंगलियां + अंगूठा (Articulated Fingers)
+          for (var f = 0; f < 4; f++) {
+            var finger = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.11, 12), skinMat);
+            finger.rotation.x = Math.PI / 2.4;
+            finger.position.set((-0.045 + f * 0.03), -0.01, -0.16);
+            armGroup.add(finger);
+          }
+          var thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 0.09, 12), skinMat);
+          thumb.rotation.set(Math.PI / 2.5, 0, -side * 0.6);
+          thumb.position.set(-side * 0.075, 0.01, -0.08);
+
+          armGroup.add(forearm, sleeve, goldBand, palm, thumb);
+          armGroup.position.set(side * 0.42, -0.22, 0.35);
+          return armGroup;
+        }
+
+        var handsRig = new THREE.Group();
+        var leftHand = createRealisticArm(true);
+        var rightHand = createRealisticArm(false);
+        handsRig.add(leftHand, rightHand);
+        scene.add(handsRig);
+
+        // नक्शे की चाल (Movement) और दिशा (Bearing) से हाथों को जोड़ना
+        var walkSpeed = 0;
+        var lastBearing = map ? map.getBearing() : 0;
+        var targetTurnTilt = 0;
+
+        if (map) {
+          map.on('move', function() {
+            walkSpeed = 1.0; // नक्शा आगे बढ़ने पर हाथ चलने लगेंगे
+            var currBearing = map.getBearing();
+            var diff = currBearing - lastBearing;
+            lastBearing = currBearing;
+            targetTurnTilt = Math.max(-0.35, Math.min(0.35, diff * 0.08));
+          });
+        }
+
+        var phase = 0;
+        function renderHands() {
+          requestAnimationFrame(renderHands);
+
+          // चलने की गति को धीरे-धीरे शांत (Idle) करना
+          walkSpeed *= 0.94;
+          targetTurnTilt *= 0.9;
+
+          var speed = 0.03 + walkSpeed * 0.16;
+          phase += speed;
+
+          var swingAmp = 0.03 + walkSpeed * 0.22;
+          var bobAmp = 0.008 + walkSpeed * 0.035;
+
+          // दाएं-बाएं हाथों की असली विपरीत चाल (Natural Arm Swing)
+          leftHand.position.z = 0.35 + Math.sin(phase) * swingAmp;
+          leftHand.position.y = -0.22 + Math.abs(Math.cos(phase)) * bobAmp;
+          leftHand.rotation.x = Math.sin(phase) * (swingAmp * 0.9);
+
+          rightHand.position.z = 0.35 - Math.sin(phase) * swingAmp;
+          rightHand.position.y = -0.22 + Math.abs(Math.sin(phase)) * bobAmp;
+          rightHand.rotation.x = -Math.sin(phase) * (swingAmp * 0.9);
+
+          // जिस दिशा में कैमरा/नक्शा घूमे, उसी दिशा में हाथों का मुड़ना
+          handsRig.rotation.y += (targetTurnTilt - handsRig.rotation.y) * 0.15;
+          handsRig.rotation.z += (-targetTurnTilt * 0.5 - handsRig.rotation.z) * 0.15;
+
+          renderer.render(scene, camera);
+        }
+        renderHands();
+      }
+
+      setTimeout(bootHands, 400);
+    }
+
 
     function bootARHuman() {
       if (typeof THREE !== 'undefined' && typeof THREE.GLTFLoader !== 'undefined') {
