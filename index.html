@@ -5,40 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DESI JAWAAN — by NAVENOVATION lite</title>
   <link href="https://googleapis.com" rel="stylesheet">
-  
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #050811; color: #f8fafc; height: 100vh; overflow: hidden; }
+    body { background: #04070f; color: #f8fafc; height: 100vh; overflow: hidden; }
 
-    /* Center Aligned Royal Header */
+    /* Cinematic Split-Slice Opening Screen */
+    #nv-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at center, #0f172a 0%, #03050a 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; transition: opacity 0.8s ease, visibility 0.8s;
+    }
+    #nv-splash.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .sp-light {
+      position: absolute; width: 260px; height: 260px; border-radius: 50%;
+      background: rgba(245, 158, 11, 0.22); filter: blur(50px);
+      animation: lightFade 2.4s ease-in-out forwards;
+    }
+    .sp-title {
+      font-family: 'Teko', sans-serif; font-size: 62px; font-weight: 700; line-height: 0.95;
+      background: linear-gradient(90deg, #b45309, #fef08a, #d4af37, #fef08a, #b45309);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      clip-path: inset(0 50% 0 50%);
+      animation: cutJoin 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .sp-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 8px; opacity: 0; animation: fadeUp 0.6s ease-out 0.5s forwards; }
+    .sp-bar { height: 2px; width: 45px; background: linear-gradient(90deg, transparent, #f59e0b, transparent); }
+    .sp-diamond { width: 8px; height: 8px; background: #fbbf24; transform: rotate(45deg); box-shadow: 0 0 10px #f59e0b; }
+    .sp-sub { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 3.5px; color: #e2e8f0; opacity: 0; transform: translateY(10px); animation: fadeUp 0.7s ease-out 0.8s forwards; }
+    @keyframes cutJoin { 0% { clip-path: inset(0 50% 0 50%); letter-spacing: 22px; } 100% { clip-path: inset(0 0% 0 0%); letter-spacing: 4px; } }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes lightFade { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(0.7); opacity: 0; } }
+
+    /* Executive Top Command Bar */
     .app-header {
       position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;
-      background: rgba(10, 15, 30, 0.92); backdrop-filter: blur(16px);
+      background: rgba(10, 15, 30, 0.92); backdrop-filter: blur(18px);
       border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 18px;
-      padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      padding: 10px 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
     }
-    .mode-pills { display: flex; background: #0f172a; padding: 3px; border-radius: 12px; border: 1px solid #1e293b; width: 100%; }
-    .mode-btn {
-      flex: 1; padding: 7px 10px; border-radius: 9px; border: none; background: transparent;
-      color: #94a3b8; font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.25s;
+    .menu-item {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid transparent; background: #0f172a; color: #cbd5e1;
+      font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s;
     }
-    .mode-btn.active-c { background: #2563eb; color: #fff; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4); }
-    .mode-btn.active-w { background: #059669; color: #fff; box-shadow: 0 2px 10px rgba(5, 150, 105, 0.4); }
-
-    /* Map & Floating Controls */
+    .menu-item.active { background: linear-gradient(90deg, rgba(245,158,11,0.2), rgba(37,99,235,0.2)); border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+    /* 3D Map & Floating Controls */
     #map { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
-    .fab-group { position: fixed; top: 138px; right: 12px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+    .fab-group { position: fixed; top: 88px; right: 12px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
     .fab-btn {
-      width: 40px; height: 40px; border-radius: 12px; background: rgba(10, 15, 30, 0.92);
+      width: 40px; height: 40px; border-radius: 13px; background: rgba(10, 15, 30, 0.92);
       border: 1px solid rgba(212, 175, 55, 0.35); color: #f8fafc; font-size: 15px; font-weight: 900;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.55);
     }
+
     /* 3D Radar Pins */
     .pin-user {
       width: 18px; height: 18px; background: #3b82f6; border: 3px solid #fff;
-      border-radius: 50%; position: relative; box-shadow: 0 0 15px #3b82f6;
+      border-radius: 50%; position: relative; box-shadow: 0 0 16px #3b82f6;
     }
     .pin-user::after {
       content: ''; position: absolute; inset: -10px; border-radius: 50%;
@@ -46,7 +71,7 @@
     }
     .pin-jawaan {
       width: 22px; height: 22px; background: #10b981; border: 3px solid #fff;
-      border-radius: 50%; box-shadow: 0 0 16px #10b981; cursor: pointer;
+      border-radius: 50%; box-shadow: 0 0 18px #10b981; cursor: pointer;
     }
     @keyframes radarPulse {
       0% { transform: scale(0.5); opacity: 1; }
@@ -56,15 +81,15 @@
     /* Bottom Glass Sheet */
     .sheet {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
-      background: rgba(10, 15, 30, 0.96); backdrop-filter: blur(20px);
-      border-top: 1.5px solid rgba(245, 158, 11, 0.45); border-radius: 26px 26px 0 0;
+      background: rgba(9, 13, 26, 0.96); backdrop-filter: blur(22px);
+      border-top: 1.5px solid rgba(245, 158, 11, 0.45); border-radius: 28px 28px 0 0;
       padding: 12px 16px 22px; max-width: 480px; margin: 0 auto;
-      box-shadow: 0 -10px 40px rgba(0,0,0,0.75); max-height: 52vh; overflow-y: auto;
+      box-shadow: 0 -12px 45px rgba(0,0,0,0.8); max-height: 55vh; overflow-y: auto;
     }
-    .sheet-handle { width: 38px; height: 4px; background: #334155; border-radius: 4px; margin: 0 auto 12px; }
+    .sheet-handle { width: 40px; height: 4px; background: #334155; border-radius: 4px; margin: 0 auto 12px; }
 
     /* Chips & Cards */
-    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 6px; scrollbar-width: none; }
+    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; scrollbar-width: none; }
     .chips-row::-webkit-scrollbar { display: none; }
     .chip {
       white-space: nowrap; padding: 6px 13px; border-radius: 20px; border: 1px solid #1e293b;
@@ -73,10 +98,10 @@
     .chip.active { background: #f59e0b; color: #050811; border-color: #f59e0b; font-weight: 900; }
 
     .w-card {
-      background: linear-gradient(145deg, #0f172a, #162036); border: 1px solid #1e293b;
+      background: linear-gradient(145deg, #0f172a, #151f36); border: 1px solid #1e293b;
       border-radius: 16px; padding: 13px; margin-bottom: 10px; cursor: pointer;
     }
-    .w-card.best { border: 1.5px solid #f59e0b; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.12); }
+    .w-card.best { border: 1.5px solid #f59e0b; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.14); }
     .best-tag {
       display: inline-block; background: rgba(245, 158, 11, 0.18); color: #fbbf24;
       font-size: 10px; font-weight: 900; padding: 3px 9px; border-radius: 8px; margin-bottom: 6px;
@@ -91,7 +116,7 @@
       font-weight: 900; color: #fff; text-align: center; text-decoration: none; cursor: pointer;
     }
 
-    /* Worker Form */
+    /* Forms & Buttons */
     .grid-skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .sk-item {
       padding: 10px 4px; border-radius: 12px; border: 1px solid #1e293b; background: #0f172a;
@@ -101,7 +126,7 @@
     .form-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .inp {
       flex: 1; padding: 11px; border-radius: 11px; border: 1px solid #1e293b;
-      background: #0f172a; color: #fff; font-size: 14px; font-weight: 700; outline: none;
+      background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; outline: none;
     }
     .inp:focus { border-color: #f59e0b; }
     .split-box {
@@ -109,79 +134,13 @@
       padding: 9px 12px; display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 10px;
     }
     .go-btn {
-      width: 100%; padding: 14px; border: none; border-radius: 13px; font-size: 15px;
+      width: 100%; padding: 13px; border: none; border-radius: 13px; font-size: 14px;
       font-weight: 900; background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #050811; cursor: pointer;
     }
-        /* Cinematic Split-Slice Opening Screen */
-    #nv-splash {
-      position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at center, #0f172a 0%, #03050a 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 20px;
-      transition: opacity 0.9s ease-in-out, visibility 0.9s;
-    }
-    #nv-splash.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
-
-    .sp-light {
-      position: absolute; width: 260px; height: 260px; border-radius: 50%;
-      background: rgba(245, 158, 11, 0.22); filter: blur(50px);
-      animation: lightFade 2.6s ease-in-out forwards;
-    }
-
-    /* ऊपर बड़ा सा DESI JAWAAN (कट कर जुड़ने वाला एनीमेशन) */
-    .sp-title {
-      font-family: 'Teko', sans-serif; font-size: 62px; font-weight: 700; line-height: 0.95;
-      background: linear-gradient(90deg, #b45309, #fef08a, #d4af37, #fef08a, #b45309);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      clip-path: inset(0 50% 0 50%);
-      animation: cutJoin 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* बीच की सजावटी डिज़ाइन लाइन */
-    .sp-divider {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      margin: 10px 0 8px; opacity: 0;
-      animation: fadeUp 0.7s ease-out 0.6s forwards;
-    }
-    .sp-bar { height: 2px; width: 45px; background: linear-gradient(90deg, transparent, #f59e0b, transparent); }
-    .sp-diamond { width: 8px; height: 8px; background: #fbbf24; transform: rotate(45deg); box-shadow: 0 0 10px #f59e0b; }
-
-    /* नीचे BY NAVENOVATION LITE */
-    .sp-sub {
-      font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 3.5px;
-      color: #e2e8f0; text-transform: uppercase; opacity: 0; transform: translateY(12px);
-      animation: fadeUp 0.8s ease-out 0.9s forwards;
-    }
-
-    @keyframes cutJoin {
-      0% { clip-path: inset(0 50% 0 50%); letter-spacing: 22px; filter: brightness(2.2); }
-      100% { clip-path: inset(0 0% 0 0%); letter-spacing: 4px; filter: brightness(1); }
-    }
-    @keyframes fadeUp {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes lightFade {
-      0% { transform: scale(0.3); opacity: 0; }
-      50% { transform: scale(1.3); opacity: 1; }
-      100% { transform: scale(0.7); opacity: 0; }
-    }
-
   </style>
-    <script src="https://unpkg.com"></script>
-  <script src="https://unpkg.com"></script>
-    <script>
-    var s1 = document.createElement('script');
-    s1.src = 'https://cdnjs.cloudflare.' + 'com/ajax/libs/three.js/r128/three.min.js';
-    s1.onload = function() {
-      var s2 = document.createElement('script');
-      s2.src = 'https://cdn.jsdelivr.' + 'net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
-      document.head.appendChild(s2);
-    };
-    document.head.appendChild(s1);
-    </script>
-  
 </head>
 <body>
+
   <!-- CINEMATIC LOGO SPLASH SCREEN -->
   <div id="nv-splash">
     <div class="sp-light"></div>
@@ -197,28 +156,44 @@
     setTimeout(function() {
       var sp = document.getElementById('nv-splash');
       if (sp) sp.classList.add('fade-out');
-    }, 2600);
+    }, 2400);
   </script>
 
-  <!-- Center Aligned Royal Header -->
+  <!-- Executive Top Header with 3-Dot Menu -->
   <div class="app-header">
-    <div style="text-align: center; width: 100%;">
-      <div style="font-family: 'Teko', sans-serif; font-size: 32px; font-weight: 700; letter-spacing: 2.5px; line-height: 0.95; background: linear-gradient(90deg, #d4af37, #fef08a, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-        DESI JAWAAN
+    <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+      <div style="display:flex; align-items:center; gap:5px; width:56px;">
+        <span style="width:7px; height:7px; border-radius:50%; background:#10b981; box-shadow:0 0 8px #10b981;"></span>
+        <span style="font-size:9px; font-weight:800; color:#94a3b8;">LIVE</span>
       </div>
-      <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px;">
-        <span style="height: 1.5px; width: 28px; background: linear-gradient(90deg, transparent, #d4af37);"></span>
-        <span style="font-family: 'Rajdhani', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #cbd5e1;">
-          ★ BY NAVENOVATION LITE ★
-        </span>
-        <span style="height: 1.5px; width: 28px; background: linear-gradient(90deg, #d4af37, transparent);"></span>
+
+      <div style="text-align:center;">
+        <div style="font-family:'Teko',sans-serif; font-size:30px; font-weight:700; letter-spacing:2px; line-height:0.95; background:linear-gradient(90deg,#d4af37,#fef08a,#d4af37); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+          DESI JAWAAN
+        </div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-top:2px;">
+          <span style="height:1.5px; width:20px; background:linear-gradient(90deg,transparent,#d4af37);"></span>
+          <span style="font-family:'Rajdhani',sans-serif; font-size:9px; font-weight:700; letter-spacing:1.8px; color:#cbd5e1;">
+            ★ BY NAVENOVATION LITE ★
+          </span>
+          <span style="height:1.5px; width:20px; background:linear-gradient(90deg,#d4af37,transparent);"></span>
+        </div>
       </div>
+
+      <button onclick="toggleNavMenu()" style="width:38px; height:38px; border-radius:12px; background:#0f172a; border:1px solid rgba(212,175,55,0.45); color:#fbbf24; font-size:20px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+        ⋮
+      </button>
     </div>
-   <div class="mode-pills">
-      <button id="btn-cust" class="mode-btn active-c" onclick="switchMode('customer')">🔵 ग्राहक</button>
-      <button id="btn-work" class="mode-btn" onclick="switchMode('worker')">🟢 काम चाहिए</button>
-      <button id="btn-prof" class="mode-btn" onclick="switchMode('profile')">👤 प्रोफ़ाइल</button>
-      </div>
+
+    <!-- All Options Inside 3-Dot Dropdown Menu -->
+    <div id="nv-dropdown" style="display:none; flex-direction:column; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid #1e293b;">
+      <button id="btn-ai" class="menu-item active" onclick="selectMenuMode('ai')">🤖 Navenovation AI सहायक</button>
+      <button id="btn-cust" class="menu-item" onclick="selectMenuMode('customer')">🔵 ग्राहक (सेवा लें)</button>
+      <button id="btn-work" class="menu-item" onclick="selectMenuMode('worker')">🟢 काम चाहिए (जवान बनें)</button>
+      <button id="btn-prof" class="menu-item" onclick="selectMenuMode('profile')">👤 प्रोफ़ाइल व आधार/फेस KYC</button>
+      <button id="btn-wall" class="menu-item" onclick="selectMenuMode('wallet')">💰 कमाई और हिसाब (Wallet)</button>
+      <button id="btn-map-toggle" class="menu-item" onclick="toggleMapFromMenu()">🗺️ 3D लाइव मैप (बंद करें)</button>
+    </div>
   </div>
 
   <!-- NAVENOVATION IN-APP 360° STREET VIEW PANEL -->
@@ -227,16 +202,13 @@
       <span style="background:rgba(10,15,30,0.9); border:1px solid #f59e0b; color:#fbbf24; padding:5px 12px; border-radius:20px; font-size:11px; font-weight:900; pointer-events:auto;">
         👁️ NAVENOVATION 360° LIVE VIEW
       </span>
-      <button onclick="closeStreetView()" style="background:#ef4444; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:14px; cursor:pointer; pointer-events:auto; box-shadow:0 4px 12px rgba(0,0,0,0.5);">✖</button>
+      <button onclick="closeStreetView()" style="background:#ef4444; color:#fff; border:none; width:32px; height:32px; border-radius:50%; font-weight:900; font-size:14px; cursor:pointer; pointer-events:auto;">✖</button>
     </div>
-        
-    
-    
     <iframe id="nv-street-frame" style="width:100%; height:100%; border:none;" allowfullscreen loading="lazy"></iframe>
   </div>
 
   <!-- 3D Map Floating Controls -->
-  <div class="fab-group">
+  <div id="nv-fab-group" class="fab-group">
     <button id="btn-theme" class="fab-btn" onclick="toggleTheme()" title="Theme">🌙</button>
     <button id="btn-3d" class="fab-btn" onclick="toggle3D()" title="3D View">3D</button>
     <button class="fab-btn" onclick="refreshApp()" title="My GPS">📍</button>
@@ -245,15 +217,46 @@
 
   <!-- Fullscreen 3D Map -->
   <div id="map"></div>
-    
-  
 
-  <!-- Bottom Interactive Sheet -->
+  <!-- Bottom Interactive Glass Sheet -->
   <div class="sheet">
     <div class="sheet-handle"></div>
 
-    <!-- CUSTOMER PANEL -->
-    <div id="panel-customer">
+    <!-- 1. AI AGENT PANEL (OPENS FIRST) -->
+    <div id="panel-ai" style="display:block; padding:2px 0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#2563eb); display:flex; align-items:center; justify-content:center; font-size:16px;">🤖</span>
+          <div>
+            <div style="font-size:13px; font-weight:900; color:#fbbf24;">NAVENOVATION AI सहायक</div>
+            <div style="font-size:10px; color:#34d399; font-weight:700;">● स्मार्ट वॉयस और चैट असिस्टेंट</div>
+          </div>
+        </div>
+        <button onclick="switchMode('customer')" style="background:#1e293b; border:1px solid rgba(245,158,11,0.4); color:#fbbf24; font-size:11px; font-weight:800; padding:5px 10px; border-radius:10px; cursor:pointer;">🗺️ मैप देखें</button>
+      </div>
+
+      <div id="ai-chat-box" style="background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:10px; height:140px; overflow-y:auto; margin-bottom:8px; display:flex; flex-direction:column; gap:7px;">
+        <div style="background:#1e293b; color:#f8fafc; padding:8px 11px; border-radius:12px 12px 12px 2px; font-size:12px; max-width:90%; line-height:1.45; border-left:3px solid #f59e0b;">
+          नमस्ते! मैं <b>Navenovation AI</b> हूँ। बताइए आपको कानपुर में किस काम के लिए देशी जवान चाहिए, या आप खुद काम करना चाहते हैं?
+        </div>
+      </div>
+
+      <div class="chips-row" style="margin-bottom:8px; padding-bottom:2px;">
+        <button class="chip" onclick="askAI('⚡ बिजली मिस्त्री चाहिए')">⚡ बिजली मिस्त्री</button>
+        <button class="chip" onclick="askAI('🔧 नल ठीक कराना है')">🔧 नल / प्लंबर</button>
+        <button class="chip" onclick="askAI('🛵 सामान डिलीवरी कराना है')">🛵 डिलीवरी</button>
+        <button class="chip" onclick="askAI('🟢 मुझे काम चाहिए')">🟢 काम चाहिए</button>
+      </div>
+
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="btn-ai-mic" onclick="startAIVoice()" style="width:42px; border-radius:11px; border:1px solid #f59e0b; background:rgba(245,158,11,0.15); color:#fbbf24; font-size:16px; cursor:pointer;">🎤</button>
+        <input type="text" id="ai-input" class="inp" placeholder="अपनी समस्या लिखें या बोलें..." style="padding:10px; font-size:13px;" onkeypress="if(event.key==='Enter') sendAIMessage()" />
+        <button type="button" onclick="sendAIMessage()" style="padding:0 14px; border-radius:11px; border:none; background:linear-gradient(90deg,#f59e0b,#fbbf24); color:#050811; font-weight:900; font-size:13px; cursor:pointer;">भेजें</button>
+      </div>
+    </div>
+
+    <!-- 2. CUSTOMER PANEL -->
+    <div id="panel-customer" style="display:none;">
       <div class="chips-row">
         <button class="chip active" onclick="filterSkill(this, 'ALL')">🌟 सभी</button>
         <button class="chip" onclick="filterSkill(this, '⚡ बिजली')">⚡ बिजली</button>
@@ -265,14 +268,14 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:800; color:#fbbf24;">📍 आपके नज़दीक उपलब्ध जवान</span>
-        <span style="font-size:10px; color:#34d399; font-weight:800;">● लाइव क्लाउड 3D रडार</span>
+        <span style="font-size:13px; font-weight:800; color:#fbbf24;">📍 नज़दीकी लाइव देशी जवान</span>
+        <span style="font-size:10px; color:#34d399; font-weight:800;">● लाइव 3D रडार</span>
       </div>
 
-      <div id="list-workers">3D नक्शा और लाइव डेटा तैयार हो रहा है...</div>
+      <div id="list-workers">लाइव जवान खोजे जा रहे हैं...</div>
     </div>
 
-    <!-- WORKER PANEL -->
+    <!-- 3. WORKER PANEL -->
     <div id="panel-worker" style="display:none;">
       <div class="grid-skills">
         <button type="button" class="sk-item selected" onclick="pickSkill(this, '⚡ बिजली', 200)">⚡ बिजली<br>₹200</button>
@@ -293,11 +296,7 @@
         <span>आपकी कमाई (90%): <b style="color:#34d399;">₹180</b></span>
         <span>Navenovation (10%): <b style="color:#fbbf24;">₹20</b></span>
       </div>
-
-      <button id="btn-live" class="go-btn" onclick="saveWorker()">🟢 अभी लाइव हों (GO LIVE)</button>
-    </div>
-
-    <!-- LIVE ORDER TRACKING & OTP PANEL -->
+    <!-- 4. LIVE ORDER TRACKING & OTP PANEL -->
     <div id="panel-booking" style="display:none; text-align:center; padding:6px 0;">
       <div style="background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#34d399; font-size:11px; font-weight:900; padding:4px 12px; border-radius:20px; display:inline-block; margin-bottom:8px;">
         🟢 बुकिंग कन्फ़र्म • जवान रास्ते में है
@@ -315,51 +314,95 @@
         <button onclick="completeBooking()" style="flex:2; padding:12px; border-radius:11px; border:none; background:linear-gradient(90deg,#10b981,#059669); color:#fff; font-weight:900; font-size:13px; cursor:pointer;">✅ काम पूरा हुआ (Pay ₹<span id="bk-pay">0</span>)</button>
       </div>
     </div>
-    <!-- USER & JAWAAN PROFILE + AADHAAR KYC PANEL -->
+
+    <!-- 5. SMART DIGITAL ID PROFILE + AADHAAR & FACE LOCK PANEL -->
     <div id="panel-profile" style="display:none; padding:4px 0;">
-      <!-- प्रोफ़ाइल हेडर कार्ड -->
-      <div style="display:flex; align-items:center; gap:12px; background:#0f172a; border:1px solid rgba(212,175,55,0.4); border-radius:16px; padding:12px; margin-bottom:10px;">
-        <div id="prof-avatar" style="width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#b45309); color:#050811; font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center;">👤</div>
-        <div style="flex:1;">
-          <div id="prof-title" style="font-size:15px; font-weight:900; color:#f8fafc;">नया यूज़र</div>
-          <div id="prof-sub" style="font-size:11px; color:#fbbf24; font-weight:700;">📍 बर्रा, कानपुर</div>
+      <!-- NAVENOVATION डिजिटल ID कार्ड -->
+      <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#090d16 100%); border:1.5px solid rgba(245,158,11,0.55); border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 8px 25px rgba(0,0,0,0.6);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-family:'Rajdhani',sans-serif; font-size:10px; font-weight:700; letter-spacing:1.5px; color:#fbbf24;">★ NAVENOVATION DIGITAL ID</span>
+          <span style="font-size:10px; font-weight:900; padding:3px 9px; border-radius:20px; background:rgba(16,185,129,0.2); color:#34d399;">● ACTIVE MEMBER</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:13px;">
+          <label for="p-avatar-input" style="position:relative; cursor:pointer; flex-shrink:0;">
+            <img id="prof-photo" style="display:none; width:62px; height:62px; border-radius:50%; object-fit:cover; border:2.5px solid #f59e0b;" />
+            <div id="prof-avatar" style="width:62px; height:62px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#b45309); color:#050811; font-size:24px; font-weight:900; display:flex; align-items:center; justify-content:center; border:2.5px solid #fef08a;">👤</div>
+            <span style="position:absolute; bottom:0; right:0; background:#2563eb; color:#fff; width:20px; height:20px; border-radius:50%; font-size:10px; display:flex; align-items:center; justify-content:center; border:2px solid #0f172a;">📷</span>
+          </label>
+          <input type="file" id="p-avatar-input" accept="image/*" style="display:none;" onchange="uploadProfilePhoto(this)" />
+
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="prof-title" style="font-size:17px; font-weight:900; color:#f8fafc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">नया यूज़र</span>
+              <span id="prof-verified-tick" style="display:none; background:#10b981; color:#fff; font-size:10px; font-weight:900; padding:1px 6px; border-radius:8px;">✓ KYC</span>
+            </div>
+            <div id="prof-sub" style="font-size:12px; color:#cbd5e1; margin-top:2px;">📞 नंबर जोड़ें • 📍 बर्रा, कानपुर</div>
+            <div style="display:flex; gap:8px; margin-top:6px; font-size:10px; font-weight:800;">
+              <span style="background:rgba(245,158,11,0.15); color:#fbbf24; padding:2px 8px; border-radius:6px;">⭐ 4.9 रेटिंग</span>
+              <span id="prof-id-code" style="background:rgba(59,130,246,0.15); color:#60a5fa; padding:2px 8px; border-radius:6px;">ID: DJ-NEW</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- नाम, मोबाइल और इलाका -->
-      <div class="form-row">
-        <input type="text" id="p-name" class="inp" placeholder="पूरा नाम (जैसे अमन विश्वकर्मा)" />
-      </div>
-      <div class="form-row">
-        <input type="tel" id="p-phone" class="inp" placeholder="मोबाइल नंबर (10 अंक)" maxlength="10" />
-        <input type="text" id="p-area" class="inp" placeholder="इलाका" value="बर्रा, कानपुर" />
-      </div>
-
-      <!-- आधार कार्ड वेरिफ़िकेशन (KYC) बॉक्स -->
-      <div style="background:#0f172a; border:1px dashed #38bdf8; border-radius:14px; padding:10px; margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:12px; font-weight:900; color:#38bdf8;">🛡️ आधार कार्ड KYC</span>
-          <span id="kyc-badge" style="font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px; background:rgba(239,68,68,0.2); color:#f87171;">असत्यापित (Pending)</span>
+      <!-- पर्सनल डिटेल्स -->
+      <div style="background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:11px; margin-bottom:10px;">
+        <div class="form-row" style="margin-bottom:8px;">
+          <input type="text" id="p-name" class="inp" placeholder="पूरा नाम (जैसे अमन विश्वकर्मा)" />
         </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <input type="tel" id="p-phone" class="inp" placeholder="मोबाइल नंबर (10 अंक)" maxlength="10" />
+          <input type="text" id="p-area" class="inp" placeholder="इलाका" value="बर्रा, कानपुर" />
+        </div>
+      </div>
 
+      <!-- आधार कार्ड KYC बॉक्स -->
+      <div style="background:#0f172a; border:1px dashed #38bdf8; border-radius:14px; padding:11px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+          <span style="font-size:12px; font-weight:900; color:#38bdf8;">🛡️ आधार कार्ड KYC सत्यापन</span>
+          <span id="kyc-badge" style="font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px; background:rgba(239,68,68,0.2); color:#f87171;">असत्यापित</span>
+        </div>
         <div class="form-row" style="margin-bottom:8px;">
           <input type="tel" id="p-aadhaar" class="inp" placeholder="12 अंकों का आधार नंबर" maxlength="12" />
-          <label for="p-aadhaar-img" style="background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; padding:10px 12px; border-radius:11px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; white-space:nowrap;">
-            📷 कार्ड फ़ोटो
-          </label>
+          <label for="p-aadhaar-img" style="background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; padding:10px 12px; border-radius:11px; font-size:12px; font-weight:800; cursor:pointer; display:flex; align-items:center; white-space:nowrap;">📷 कार्ड फ़ोटो</label>
           <input type="file" id="p-aadhaar-img" accept="image/*" style="display:none;" onchange="previewAadhaar(this)" />
         </div>
-
-        <img id="aadhaar-preview" style="display:none; width:100%; max-height:105px; object-fit:cover; border-radius:9px; border:1px solid #334155; margin-bottom:8px;" />
-
-        <button type="button" onclick="verifyAadhaarKYC()" style="width:100%; padding:9px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:900; font-size:12px; cursor:pointer;">
-          ✅ आधार नंबर और कार्ड सत्यापित करें
-        </button>
+        <img id="aadhaar-preview" style="display:none; width:100%; max-height:100px; object-fit:cover; border-radius:9px; border:1px solid #334155; margin-bottom:8px;" />
+        <button type="button" onclick="verifyAadhaarKYC()" style="width:100%; padding:9px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:900; font-size:12px; cursor:pointer;">✅ आधार नंबर और कार्ड सत्यापित करें</button>
       </div>
 
-      <!-- सेव और ड्यूटी बंद बटन -->
-      <button class="go-btn" onclick="saveProfile()" style="margin-bottom:8px;">💾 प्रोफ़ाइल सेव करें</button>
-      <button onclick="goOffline()" style="width:100%; padding:11px; border-radius:12px; border:1px solid #ef4444; background:rgba(239,68,68,0.15); color:#f87171; font-weight:900; font-size:13px; cursor:pointer;">🔴 ड्यूटी बंद करें (Go Offline)</button>
+      <!-- लाइव फेस लॉक बॉक्स -->
+      <div style="background:#0f172a; border:1px dashed #10b981; border-radius:14px; padding:11px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
+          <span style="font-size:12px; font-weight:900; color:#34d399;">🤳 रियल फेस लॉक (Face ID Security)</span>
+          <span id="face-badge" style="font-size:10px; font-weight:900; padding:2px 8px; border-radius:10px; background:rgba(239,68,68,0.2); color:#f87171;">असत्यापित</span>
+        </div>
+        <div id="face-cam-box" style="display:none; position:relative; margin-bottom:8px; border-radius:12px; overflow:hidden; border:2px solid #10b981;">
+          <video id="face-video" autoplay playsinline style="width:100%; max-height:150px; object-fit:cover; transform:scaleX(-1); display:block;"></video>
+          <div style="position:absolute; inset:14px; border:2px dashed #fbbf24; border-radius:50%; pointer-events:none;"></div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-start-face" onclick="startLiveFaceCam()" style="flex:1; padding:9px; border-radius:10px; border:1px solid #10b981; background:rgba(16,185,129,0.15); color:#34d399; font-weight:900; font-size:11px; cursor:pointer;">📷 लाइव कैमरा खोलें</button>
+          <button type="button" id="btn-verify-face" onclick="captureAndLockFace()" style="display:none; flex:1; padding:9px; border-radius:10px; border:none; background:#10b981; color:#050811; font-weight:900; font-size:11px; cursor:pointer;">✅ चेहरा स्कैन व लॉक करें</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="go-btn" onclick="saveProfile()" style="flex:2; padding:12px; font-size:13px;">💾 प्रोफ़ाइल सेव करें</button>
+        <button onclick="goOffline()" style="flex:1; padding:12px; border-radius:13px; border:1px solid #ef4444; background:rgba(239,68,68,0.15); color:#f87171; font-weight:900; font-size:12px; cursor:pointer;">🔴 ड्यूटी बंद</button>
+      </div>
+    </div>
+
+    <!-- 6. EARNINGS WALLET & ORDER HISTORY PANEL -->
+    <div id="panel-wallet" style="display:none; padding:4px 0;">
+      <div style="background:linear-gradient(135deg,#0f172a,#1e293b); border:1px solid rgba(245,158,11,0.45); border-radius:16px; padding:14px; margin-bottom:12px; text-align:center;">
+        <div style="font-size:11px; color:#fbbf24; font-weight:800; letter-spacing:1px;">💰 कुल शुद्ध कमाई (90% हिस्सा)</div>
+        <div id="w-total-earn" style="font-size:32px; font-weight:900; color:#34d399; margin:4px 0;">₹0</div>
+        <div style="font-size:11px; color:#94a3b8;">पूरे हुए काम: <b id="w-total-jobs" style="color:#fff;">0</b> • Navenovation शुल्क (10%): <b id="w-total-fee" style="color:#fbbf24;">₹0</b></div>
+      </div>
+      <div style="font-size:12px; font-weight:800; color:#cbd5e1; margin-bottom:8px;">📜 पिछले ऑर्डर्स का इतिहास</div>
+      <div id="w-history-list" style="max-height:170px; overflow-y:auto;">अभी कोई ऑर्डर पूरा नहीं हुआ है।</div>
     </div>
 
   </div>
@@ -378,11 +421,11 @@
     document.head.appendChild(jsScript);
 
     // आपका लाइव Firebase Realtime Database URL
-    var FIREBASE_URL = "https://desi---jawaan-default-rtdb.firebaseio.com/";
+    var FIREBASE_URL = "https://desi---jawaan-default-rtdb.firebaseio.com";
 
     // Core Variables (Barra, Kanpur)
-    var defaultLat = 26.4400;
-    var defaultLng = 80.3100;
+    var defaultLat = 26.4335;
+    var defaultLng = 80.3045;
     var userLat = defaultLat;
     var userLng = defaultLng;
     var chosenSkill = "⚡ बिजली";
@@ -393,7 +436,6 @@
     var is3D = true;
     var savedRouteGeo = null;
 
-    // HD सैटेलाइट + 3D इमारतों वाला स्टाइल
     var styleDark = {
       'version': 8,
       'sources': {
@@ -408,12 +450,9 @@
           'url': 'https://tiles.' + 'openfreemap.org/planet'
         }
       },
-      'layers': [
-        { 'id': 'g-sat-layer', 'type': 'raster', 'source': 'google-hybrid' }
-      ]
+      'layers': [{ 'id': 'g-sat-layer', 'type': 'raster', 'source': 'google-hybrid' }]
     };
 
-    // रात वाला डार्क 3D स्टाइल
     var styleLight = 'https://tiles.' + 'openfreemap.org/styles/dark';
 
     // 2. Initialize Real 3D Map
@@ -430,12 +469,7 @@
 
       map.on('style.load', function() {
         enableReal3DWorld();
-        
-        
-        
-        if (savedRouteGeo) {
-          drawRouteOnMap(savedRouteGeo);
-        }
+        if (savedRouteGeo) drawRouteOnMap(savedRouteGeo);
       });
 
       map.on('load', function() {
@@ -446,26 +480,16 @@
 
     // 3. 3D Lighting & Extruded Buildings
     function enableReal3DWorld() {
-      map.setLight({
-        'anchor': 'viewport',
-        'color': isDark ? '#93c5fd' : '#ffffff',
-        'intensity': 0.55,
-        'position': [1.5, 180, 40]
-      });
-
+      map.setLight({ 'anchor': 'viewport', 'color': isDark ? '#93c5fd' : '#ffffff', 'intensity': 0.55, 'position': [1.5, 180, 40] });
       if (!map.getLayer('3d-buildings') && map.getSource('openmaptiles')) {
         map.addLayer({
-          'id': '3d-buildings',
-          'source': 'openmaptiles',
-          'source-layer': 'building',
-          'type': 'fill-extrusion',
-          'minzoom': 13,
+          'id': '3d-buildings', 'source': 'openmaptiles', 'source-layer': 'building',
+          'type': 'fill-extrusion', 'minzoom': 13,
           'paint': {
             'fill-extrusion-color': isDark ? '#1e293b' : '#334155',
             'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
             'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-            'fill-extrusion-opacity': 0.78,
-            'fill-extrusion-vertical-gradient': true
+            'fill-extrusion-opacity': 0.78, 'fill-extrusion-vertical-gradient': true
           }
         });
       }
@@ -486,10 +510,7 @@
 
     // 5. Real Road Routing Engine
     function getRoadRoute(startLngLat, endLngLat, onDone) {
-      var api = 'https://router.project-osrm.' + 'org/route/v1/driving/' +
-                startLngLat[0] + ',' + startLngLat[1] + ';' +
-                endLngLat[0] + ',' + endLngLat[1] + '?overview=full&geometries=geojson';
-
+      var api = 'https://router.project-osrm.' + 'org/route/v1/driving/' + startLngLat[0] + ',' + startLngLat[1] + ';' + endLngLat[0] + ',' + endLngLat[1] + '?overview=full&geometries=geojson';
       fetch(api)
         .then(function(r) { return r.json(); })
         .then(function(data) {
@@ -498,15 +519,10 @@
             savedRouteGeo = { 'type': 'Feature', 'geometry': rt.geometry };
             drawRouteOnMap(savedRouteGeo);
             if (onDone) onDone(Math.round(rt.distance), Math.max(1, Math.round(rt.duration / 60)));
-          } else {
-            throw new Error("Fallback");
-          }
+          } else { throw new Error("Fallback"); }
         })
         .catch(function() {
-          savedRouteGeo = {
-            'type': 'Feature',
-            'geometry': { 'type': 'LineString', 'coordinates': [startLngLat, endLngLat] }
-          };
+          savedRouteGeo = { 'type': 'Feature', 'geometry': { 'type': 'LineString', 'coordinates': [startLngLat, endLngLat] } };
           drawRouteOnMap(savedRouteGeo);
           if (onDone) onDone(null, null);
         });
@@ -519,31 +535,53 @@
       } else {
         map.addSource('road-line', { 'type': 'geojson', 'data': geo });
         map.addLayer({
-          'id': 'road-line-layer',
-          'type': 'line',
-          'source': 'road-line',
+          'id': 'road-line-layer', 'type': 'line', 'source': 'road-line',
           'layout': { 'line-join': 'round', 'line-cap': 'round' },
-          'paint': {
-            'line-color': '#f59e0b',
-            'line-width': 5
-          }
+          'paint': { 'line-color': '#f59e0b', 'line-width': 5 }
         });
       }
     }
-     // 6. Mode Switcher (ग्राहक / काम चाहिए / प्रोफ़ाइल)
+
+    // 6. 3-Dot Menu & Mode Switcher
+    function toggleNavMenu() {
+      var menu = document.getElementById('nv-dropdown');
+      menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    function selectMenuMode(mode) {
+      document.getElementById('nv-dropdown').style.display = 'none';
+      switchMode(mode);
+    }
+
+    var isMapVisible = true;
+    function toggleMapFromMenu() {
+      isMapVisible = !isMapVisible;
+      document.getElementById('nv-dropdown').style.display = 'none';
+      document.getElementById('map').style.display = isMapVisible ? 'block' : 'none';
+      document.getElementById('nv-fab-group').style.display = isMapVisible ? 'flex' : 'none';
+      document.getElementById('btn-map-toggle').innerText = isMapVisible ? '🗺️ 3D लाइव मैप (बंद करें)' : '🗺️ 3D लाइव मैप (चालू करें)';
+      if (isMapVisible && map) map.resize();
+    }
+
     function switchMode(mode) {
+      var isAI = (mode === 'ai');
       var isCust = (mode === 'customer');
       var isWork = (mode === 'worker');
       var isProf = (mode === 'profile');
+      var isWall = (mode === 'wallet');
 
+      document.getElementById('panel-ai').style.display = isAI ? 'block' : 'none';
       document.getElementById('panel-customer').style.display = isCust ? 'block' : 'none';
       document.getElementById('panel-worker').style.display = isWork ? 'block' : 'none';
       document.getElementById('panel-profile').style.display = isProf ? 'block' : 'none';
+      document.getElementById('panel-wallet').style.display = isWall ? 'block' : 'none';
       document.getElementById('panel-booking').style.display = 'none';
 
-      document.getElementById('btn-cust').className = isCust ? 'mode-btn active-c' : 'mode-btn';
-      document.getElementById('btn-work').className = isWork ? 'mode-btn active-w' : 'mode-btn';
-      document.getElementById('btn-prof').className = isProf ? 'mode-btn active-c' : 'mode-btn';
+      document.getElementById('btn-ai').className = isAI ? 'menu-item active' : 'menu-item';
+      document.getElementById('btn-cust').className = isCust ? 'menu-item active' : 'menu-item';
+      document.getElementById('btn-work').className = isWork ? 'menu-item active' : 'menu-item';
+      document.getElementById('btn-prof').className = isProf ? 'menu-item active' : 'menu-item';
+      document.getElementById('btn-wall').className = isWall ? 'menu-item active' : 'menu-item';
 
       var ph = localStorage.getItem("dj_phone") || "";
       var nm = localStorage.getItem("dj_name") || "";
@@ -559,15 +597,32 @@
         document.getElementById('p-area').value = ar;
         document.getElementById('prof-title').innerText = nm ? nm : "नया यूज़र";
         document.getElementById('prof-sub').innerText = (ph ? ("📞 " + ph + " • ") : "") + "📍 " + ar;
-        document.getElementById('prof-avatar').innerText = nm ? nm.charAt(0).toUpperCase() : "👤";
+        document.getElementById('prof-id-code').innerText = ph ? ("ID: DJ-" + ph.slice(-4)) : "ID: DJ-NEW";
 
-        // अगर आधार पहले से सत्यापित है तो बैज और फ़ोटो दिखाएं
+        var savedPhoto = localStorage.getItem("dj_profile_photo");
+        if (savedPhoto) {
+          document.getElementById('prof-photo').src = savedPhoto;
+          document.getElementById('prof-photo').style.display = 'block';
+          document.getElementById('prof-avatar').style.display = 'none';
+        } else {
+          document.getElementById('prof-photo').style.display = 'none';
+          document.getElementById('prof-avatar').style.display = 'flex';
+          document.getElementById('prof-avatar').innerText = nm ? nm.charAt(0).toUpperCase() : "👤";
+        }
+
         if (localStorage.getItem("dj_kyc_verified") === "true") {
           var l4 = localStorage.getItem("dj_aadhaar_last4") || "XXXX";
           var badge = document.getElementById('kyc-badge');
           badge.innerText = "🛡️ Verified (•••• " + l4 + ")";
           badge.style.background = "rgba(16,185,129,0.2)";
           badge.style.color = "#34d399";
+          document.getElementById('prof-verified-tick').style.display = 'inline-block';
+        }
+        if (localStorage.getItem("dj_face_verified") === "true") {
+          var fBadge = document.getElementById('face-badge');
+          fBadge.innerText = "🔒 Face ID Locked";
+          fBadge.style.background = "rgba(16,185,129,0.2)";
+          fBadge.style.color = "#34d399";
         }
         var savedImg = localStorage.getItem("dj_aadhaar_img");
         if (savedImg) {
@@ -575,73 +630,28 @@
           imgEl.src = savedImg;
           imgEl.style.display = 'block';
         }
-      } else {
+      } else if (isWall) {
+        renderWalletHistory();
+      } else if (isCust) {
         refreshApp();
       }
     }
 
-    function saveProfile() {
-      var nm = document.getElementById('p-name').value.trim();
-      var ph = document.getElementById('p-phone').value.trim();
-      var ar = document.getElementById('p-area').value.trim() || "बर्रा, कानपुर";
-
-      if (!nm || ph.length < 10) {
-        alert("कृपया अपना नाम और 10 अंकों का सही मोबाइल नंबर भरें।");
-        return;
-      }
-      localStorage.setItem("dj_name", nm);
-      localStorage.setItem("dj_phone", ph);
-      localStorage.setItem("dj_area", ar);
-      alert("✅ प्रोफ़ाइल सेव हो गई!");
-      switchMode('profile');
-    }
-
-    function goOffline() {
-      var ph = localStorage.getItem("dj_phone") || document.getElementById('p-phone').value.trim();
-      if (!ph || ph.length < 10) {
-        alert("पहले अपनी प्रोफ़ाइल में मोबाइल नंबर सेव करें।");
-        return;
-      }
-      fetch(FIREBASE_URL + "/workers/" + ph + ".json", { method: 'DELETE' })
-        .then(function() {
-          alert("🔴 आपकी ड्यूटी बंद हो गई है।");
-          switchMode('customer');
-        });
-    }
-
-    function previewAadhaar(input) {
+    // 7. Profile, Aadhaar KYC & Face ID Lock Functions
+    function uploadProfilePhoto(input) {
       if (input.files && input.files[0]) {
         var reader = new FileReader();
         reader.onload = function(e) {
-          var img = document.getElementById('aadhaar-preview');
-          img.src = e.target.result;
-          img.style.display = 'block';
-          localStorage.setItem("dj_aadhaar_img", e.target.result);
+          localStorage.setItem("dj_profile_photo", e.target.result);
+          switchMode('profile');
         };
         reader.readAsDataURL(input.files[0]);
       }
     }
 
-    function verifyAadhaarKYC() {
-      var num = document.getElementById('p-aadhaar').value.trim();
-      var hasImg = document.getElementById('aadhaar-preview').style.display === 'block';
-      if (!/^[2-9]{1}[0-9]{11}$/.test(num)) {
-        alert("❌ कृपया 12 अंकों का सही आधार नंबर दर्ज करें।");
-        return;
-      }
-      if (!hasImg) {
-        alert("📷 कृपया आधार कार्ड की फ़ोटो भी अपलोड करें।");
-        return;
-      }
-      var last4 = num.slice(-4);
-      localStorage.setItem("dj_kyc_verified", "true");
-      localStorage.setItem("dj_aadhaar_last4", last4);
-      alert("✅ आधार कार्ड (•••• " + last4 + ") सत्यापित हो गया!");
-      switchMode('profile');
-    }
+    function saveProfile() {
 
-
-    // 7. Category Filter
+    // 8. Category Filter, Skill Picker & 90/10 Split Calculator
     function filterSkill(chipEl, skillName) {
       var allChips = document.querySelectorAll('.chip');
       for (var i = 0; i < allChips.length; i++) {
@@ -652,7 +662,6 @@
       refreshApp();
     }
 
-    // 8. Worker Skill & 90/10 Split Calculator
     function pickSkill(btnEl, skill, rate) {
       var items = document.querySelectorAll('.sk-item');
       for (var i = 0; i < items.length; i++) {
@@ -687,7 +696,7 @@
       return { meters: m, label: label, eta: mins + " मिनट" };
     }
 
-    // 10. Save Worker Live Location to Firebase Cloud
+    // 10. Save Worker Live Location to Firebase Cloud (with Face Lock Security)
     function saveWorker() {
       var nameVal = document.getElementById('in-name').value.trim();
       var phoneVal = document.getElementById('in-phone').value.trim();
@@ -695,6 +704,12 @@
 
       if (phoneVal.length < 10) {
         alert("कृपया 10 अंकों का सही मोबाइल नंबर डालें।");
+        return;
+      }
+
+      if (localStorage.getItem("dj_face_verified") !== "true") {
+        alert("🔒 सुरक्षा नियम: ड्यूटी पर जाने (GO LIVE) से पहले कृपया 'प्रोफ़ाइल व आधार/फेस KYC' में जाकर अपना लाइव फेस लॉक पूरा करें!");
+        switchMode('profile');
         return;
       }
 
@@ -713,7 +728,8 @@
           rate: rateVal,
           lat: lat,
           lng: lng,
-          updatedAt: Date.now()
+          updatedAt: Date.now(),
+          kycVerified: localStorage.getItem("dj_kyc_verified") === "true"
         };
 
         var putUrl = FIREBASE_URL + "/workers/" + phoneVal + ".json";
@@ -770,7 +786,7 @@
       });
     }
 
-    // 12. Direct WhatsApp Booking + Live OTP Order Screen
+    // 12. Direct WhatsApp Booking + Live OTP + Wallet History
     function openWhatsApp(phone, name, skill, rate) {
       var otp = Math.floor(1000 + Math.random() * 9000);
       var baseAppUrl = window.location.href.split('?')[0];
@@ -778,6 +794,7 @@
 
       document.getElementById('panel-customer').style.display = 'none';
       document.getElementById('panel-worker').style.display = 'none';
+      document.getElementById('panel-ai').style.display = 'none';
       document.getElementById('panel-booking').style.display = 'block';
 
       document.getElementById('bk-jawaan').innerText = name;
@@ -804,11 +821,78 @@
       var amt = Number(document.getElementById('bk-pay').innerText) || 0;
       var comm = Math.round(amt * 0.10);
       var earn = amt - comm;
-      alert("🎉 धन्यवाद! काम सफलतापूर्वक पूरा हुआ।\n\n• देशी जवान को मिला (90%): ₹" + earn + "\n• Navenovation कमीशन (10%): ₹" + comm);
+      var jName = document.getElementById('bk-jawaan').innerText;
+      var jSkill = document.getElementById('bk-skill').innerText.split('•')[0].trim();
+
+      var history = JSON.parse(localStorage.getItem("dj_wallet_history") || "[]");
+      history.unshift({
+        jawaan: jName,
+        skill: jSkill,
+        total: amt,
+        earn: earn,
+        fee: comm,
+        date: new Date().toLocaleDateString('hi-IN')
+      });
+      localStorage.setItem("dj_wallet_history", JSON.stringify(history));
+
+      alert("🎉 काम सफलतापूर्वक पूरा हुआ!\n\n• जवान की कमाई (90%): ₹" + earn + "\n• Navenovation कमीशन (10%): ₹" + comm);
       document.getElementById('panel-booking').style.display = 'none';
-      switchMode('customer');
+      switchMode('wallet');
     }
-    // 13. Fetch Live Workers from Firebase Cloud & Render 3D Map
+
+    function renderWalletHistory() {
+      var history = JSON.parse(localStorage.getItem("dj_wallet_history") || "[]");
+      var totalEarn = 0, totalFee = 0;
+      var listEl = document.getElementById('w-history-list');
+
+      if (history.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:16px; color:#64748b; font-size:12px;">अभी तक कोई काम पूरा नहीं हुआ है।</div>';
+      } else {
+        listEl.innerHTML = "";
+        for (var i = 0; i < history.length; i++) {
+          var item = history[i];
+          totalEarn += item.earn;
+          totalFee += item.fee;
+
+          var row = document.createElement('div');
+          row.style.cssText = "background:#0f172a; border:1px solid #1e293b; border-radius:11px; padding:9px 12px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center;";
+          row.innerHTML =
+            '<div><div style="font-size:13px; font-weight:800; color:#f8fafc;">' + item.skill + '</div>' +
+            '<div style="font-size:10px; color:#94a3b8;">' + item.date + ' • कुल बिल: ₹' + item.total + '</div></div>' +
+            '<div style="text-align:right;"><div style="font-size:14px; font-weight:900; color:#34d399;">+₹' + item.earn + '</div>' +
+            '<div style="font-size:9px; color:#fbbf24;">शुल्क: ₹' + item.fee + '</div></div>';
+          listEl.appendChild(row);
+        }
+      }
+      document.getElementById('w-total-earn').innerText = "₹" + totalEarn;
+      document.getElementById('w-total-jobs').innerText = history.length;
+      document.getElementById('w-total-fee').innerText = "₹" + totalFee;
+    }
+
+    // 13. Fetch Live Workers from Firebase Cloud (2-Hour Auto-Expiry)
+    function refreshApp() {
+      function loadCloudWorkers(lat, lng) {
+        userLat = lat;
+        userLng = lng;
+
+        for (var i = 0; i < mapMarkers.length; i++) {
+          mapMarkers[i].remove();
+        }
+        mapMarkers = [];
+
+        if (map) {
+          map.flyTo({ center: [lng, lat], zoom: 16.8, pitch: is3D ? 52 : 0, bearing: -20 });
+
+          var uDiv = document.createElement('div');
+          uDiv.className = 'pin-user';
+          var uPin = new maplibregl.Marker({ element: uDiv })
+            .setLngLat([lng, lat])
+            .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML('<b style="color:#000;">🔵 आपकी लाइव लोकेशन</b>'))
+            .addTo(map);
+          mapMarkers.push(uPin);
+        }
+
+    // 13. Fetch Live Workers from Firebase Cloud (2-Hour Auto-Expiry)
     function refreshApp() {
       function loadCloudWorkers(lat, lng) {
         userLat = lat;
@@ -834,7 +918,7 @@
         var listBox = document.getElementById('list-workers');
         listBox.innerHTML = '<div style="text-align:center; padding:18px; color:#fbbf24; font-size:13px;">☁️ लाइव देशी जवान खोजे जा रहे हैं...</div>';
 
-                fetch(FIREBASE_URL + "/workers.json")
+        fetch(FIREBASE_URL + "/workers.json")
           .then(function(res) {
             if (!res.ok) throw new Error("Server Error");
             return res.json();
@@ -863,7 +947,6 @@
               return;
             }
 
-
             for (var k = 0; k < workers.length; k++) {
               workers[k].metrics = calcDist(lat, lng, workers[k].lat, workers[k].lng);
             }
@@ -886,6 +969,7 @@
 
               var fee = Math.round(w.rate * 0.10);
               var earn = w.rate - fee;
+              var kycTag = w.kycVerified ? ' <span style="background:rgba(16,185,129,0.2);color:#34d399;font-size:10px;padding:2px 6px;border-radius:6px;">🛡️ KYC</span>' : '';
 
               var card = document.createElement('div');
               card.className = j === 0 ? "w-card best" : "w-card";
@@ -894,7 +978,7 @@
               card.innerHTML =
                 (j === 0 ? '<div class="best-tag">⭐ #1 सबसे नज़दीकी (LIVE)</div>' : '') +
                 '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-                  '<strong style="font-size:15px; color:#f8fafc;">' + w.name + '</strong>' +
+                  '<strong style="font-size:15px; color:#f8fafc;">' + w.name + kycTag + '</strong>' +
                   '<span style="color:#fbbf24; font-weight:900; font-size:16px;">₹' + w.rate + '</span>' +
                 '</div>' +
                 '<div style="font-size:12px; color:#94a3b8; margin-top:4px;">सेवा: ' + w.skill + ' • जवान को: ₹' + earn + ' | कमीशन: ₹' + fee + '</div>' +
@@ -933,6 +1017,7 @@
       var cOtp = params.get('otp');
 
       if (!isNaN(cLat) && !isNaN(cLng) && map) {
+        switchMode('customer');
         var targetEl = document.createElement('div');
         targetEl.style.cssText = "width:26px;height:26px;background:#ef4444;border:3px solid #fbbf24;border-radius:50%;box-shadow:0 0 20px #ef4444;";
         new maplibregl.Marker({ element: targetEl })
@@ -944,21 +1029,99 @@
       }
     }
 
-            // 15. NAVENOVATION In-App 360° Street View + Guaranteed Live 3D Human
-    var arAnimId = null;
-
+    // 15. NAVENOVATION In-App 360° Street View
     function openStreetView(lat, lng) {
       var box = document.getElementById('nv-street-box');
       var frame = document.getElementById('nv-street-frame');
       frame.src = "https://maps.google." + "com/maps?q=&layer=c&cbll=" + lat + "," + lng + "&cbp=11,0,0,0,0&output=svembed";
       box.style.display = "block";
-      setTimeout(bootARHuman, 150);
     }
 
     function closeStreetView() {
       document.getElementById('nv-street-box').style.display = "none";
       document.getElementById('nv-street-frame').src = "";
-      if (arAnimId) cancelAnimationFrame(arAnimId);
+    }
+
+    // 16. NAVENOVATION SMART AI AGENT ENGINE (Opens First + Voice + Intent)
+    function sendAIMessage() {
+      var inp = document.getElementById('ai-input');
+      var text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      askAI(text);
+    }
+
+    function askAI(userText) {
+      var chat = document.getElementById('ai-chat-box');
+      var uBubble = document.createElement('div');
+      uBubble.style.cssText = "align-self:flex-end; background:#2563eb; color:#fff; padding:8px 11px; border-radius:12px 12px 2px 12px; font-size:12px; max-width:85%;";
+      uBubble.innerText = userText;
+      chat.appendChild(uBubble);
+
+      var q = userText.toLowerCase();
+      var reply = "";
+      var targetSkill = null;
+      var actionBtnHtml = "";
+
+      if (q.includes("बिजली") || q.includes("bijli") || q.includes("पंखा") || q.includes("लाइट") || q.includes("वायर") || q.includes("electric")) {
+        targetSkill = "⚡ बिजली";
+        reply = "समझ गया! आपको <b>⚡ बिजली मिस्त्री</b> की ज़रूरत है। मैंने आपके नज़दीकी लाइव इलेक्ट्रीशियन फ़िल्टर कर दिए हैं।";
+      } else if (q.includes("नल") || q.includes("nal") || q.includes("पानी") || q.includes("टंकी") || q.includes("plumb")) {
+        targetSkill = "🔧 नल";
+        reply = "ठीक है! मैं आपके इलाके में उपलब्ध सबसे नज़दीकी <b>🔧 नल / प्लंबर जवान</b> दिखा रहा हूँ।";
+      } else if (q.includes("डिलीवरी") || q.includes("delivery") || q.includes("सामान") || q.includes("पार्सल")) {
+        targetSkill = "🛵 डिलीवरी";
+        reply = "बिल्कुल! तेज़ <b>🛵 डिलीवरी जवान</b> की लाइव लिस्ट तैयार है।";
+      } else if (q.includes("पढ़ाई") || q.includes("ट्यूशन") || q.includes("padhai") || q.includes("teacher")) {
+        targetSkill = "📚 पढ़ाई";
+        reply = "मैंने आपके पास उपलब्ध <b>📚 पढ़ाई / होम ट्यूटर जवान</b> ढूंढ लिए हैं।";
+      } else if (q.includes("काम चाहिए") || q.includes("नौकरी") || q.includes("kaam") || q.includes("जवान बनना") || q.includes("पैसे कमाने")) {
+        reply = "शानदार! देशी जवान बनकर आप अपनी कमाई का <b>पूरा 90% हिस्सा</b> रखते हैं। ड्यूटी शुरू करने के लिए नीचे दबाएं:";
+        actionBtnHtml = '<button onclick="switchMode(\'worker\')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#10b981; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">🟢 अभी काम शुरू करें (GO LIVE)</button>';
+      } else if (q.includes("आधार") || q.includes("kyc") || q.includes("फेस") || q.includes("प्रोफ़ाइल") || q.includes("profile")) {
+        reply = "आप अपनी डिजिटल ID, आधार KYC और लाइव फेस लॉक प्रोफ़ाइल सेक्शन में सेट कर सकते हैं:";
+        actionBtnHtml = '<button onclick="switchMode(\'profile\')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#3b82f6; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">👤 प्रोफ़ाइल व फेस लॉक खोलें</button>';
+      } else {
+        targetSkill = "ALL";
+      } else {
+        targetSkill = "ALL";
+        reply = "मैं आपके नज़दीक उपलब्ध सभी लाइव <b>देशी जवानों</b> की सूची खोल रहा हूँ—आप सीधे कॉल या WhatsApp बुक कर सकते हैं।";
+      }
+
+      if (targetSkill) {
+        activeFilter = targetSkill;
+        actionBtnHtml = '<button onclick="switchMode(\'customer\')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#f59e0b; color:#050811; font-weight:900; font-size:11px; cursor:pointer;">📍 लाइव जवान व 3D रास्ता देखें</button>';
+      }
+
+      setTimeout(function() {
+        var aiBubble = document.createElement('div');
+        aiBubble.style.cssText = "align-self:flex-start; background:#1e293b; color:#f8fafc; padding:8px 11px; border-radius:12px 12px 12px 2px; font-size:12px; max-width:88%; line-height:1.4; border:1px solid rgba(245,158,11,0.3);";
+        aiBubble.innerHTML = reply + actionBtnHtml;
+        chat.appendChild(aiBubble);
+        chat.scrollTop = chat.scrollHeight;
+      }, 300);
+    }
+
+    function startAIVoice() {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        alert("आपके ब्राउज़र में वॉइस टाइपिंग सपोर्ट नहीं है, कृपया लिखकर पूछें।");
+        return;
+      }
+      var rec = new SpeechRec();
+      rec.lang = 'hi-IN';
+      var micBtn = document.getElementById('btn-ai-mic');
+      micBtn.style.background = "#ef4444";
+      micBtn.style.color = "#fff";
+
+      rec.onresult = function(e) {
+        askAI(e.results[0][0].transcript);
+      };
+      rec.onend = function() {
+        micBtn.style.background = "rgba(245,158,11,0.15)";
+        micBtn.style.color = "#fbbf24";
+      };
+      rec.start();
     }
   </script>
 </body>
