@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DESI JAWAAN — by NAVENOVATION lite</title>
   <link href="https://googleapis.com" rel="stylesheet">
+  
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #050811; color: #f8fafc; height: 100vh; overflow: hidden; }
@@ -111,9 +112,80 @@
       width: 100%; padding: 14px; border: none; border-radius: 13px; font-size: 15px;
       font-weight: 900; background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #050811; cursor: pointer;
     }
+        /* Cinematic Split-Slice Opening Screen */
+    #nv-splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at center, #0f172a 0%, #03050a 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px;
+      transition: opacity 0.9s ease-in-out, visibility 0.9s;
+    }
+    #nv-splash.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .sp-light {
+      position: absolute; width: 260px; height: 260px; border-radius: 50%;
+      background: rgba(245, 158, 11, 0.22); filter: blur(50px);
+      animation: lightFade 2.6s ease-in-out forwards;
+    }
+
+    /* ऊपर बड़ा सा DESI JAWAAN (कट कर जुड़ने वाला एनीमेशन) */
+    .sp-title {
+      font-family: 'Teko', sans-serif; font-size: 62px; font-weight: 700; line-height: 0.95;
+      background: linear-gradient(90deg, #b45309, #fef08a, #d4af37, #fef08a, #b45309);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      clip-path: inset(0 50% 0 50%);
+      animation: cutJoin 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* बीच की सजावटी डिज़ाइन लाइन */
+    .sp-divider {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin: 10px 0 8px; opacity: 0;
+      animation: fadeUp 0.7s ease-out 0.6s forwards;
+    }
+    .sp-bar { height: 2px; width: 45px; background: linear-gradient(90deg, transparent, #f59e0b, transparent); }
+    .sp-diamond { width: 8px; height: 8px; background: #fbbf24; transform: rotate(45deg); box-shadow: 0 0 10px #f59e0b; }
+
+    /* नीचे BY NAVENOVATION LITE */
+    .sp-sub {
+      font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 3.5px;
+      color: #e2e8f0; text-transform: uppercase; opacity: 0; transform: translateY(12px);
+      animation: fadeUp 0.8s ease-out 0.9s forwards;
+    }
+
+    @keyframes cutJoin {
+      0% { clip-path: inset(0 50% 0 50%); letter-spacing: 22px; filter: brightness(2.2); }
+      100% { clip-path: inset(0 0% 0 0%); letter-spacing: 4px; filter: brightness(1); }
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes lightFade {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(0.7); opacity: 0; }
+    }
+
   </style>
 </head>
 <body>
+  <!-- CINEMATIC LOGO SPLASH SCREEN -->
+  <div id="nv-splash">
+    <div class="sp-light"></div>
+    <div class="sp-title">DESI JAWAAN</div>
+    <div class="sp-divider">
+      <span class="sp-bar"></span>
+      <span class="sp-diamond"></span>
+      <span class="sp-bar"></span>
+    </div>
+    <div class="sp-sub">BY NAVENOVATION LITE</div>
+  </div>
+  <script>
+    setTimeout(function() {
+      var sp = document.getElementById('nv-splash');
+      if (sp) sp.classList.add('fade-out');
+    }, 2600);
+  </script>
 
   <!-- Center Aligned Royal Header -->
   <div class="app-header">
