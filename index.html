@@ -169,6 +169,16 @@
   </style>
     <script src="https://unpkg.com"></script>
   <script src="https://unpkg.com"></script>
+    <script>
+    var s1 = document.createElement('script');
+    s1.src = 'https://cdnjs.cloudflare.' + 'com/ajax/libs/three.js/r128/three.min.js';
+    s1.onload = function() {
+      var s2 = document.createElement('script');
+      s2.src = 'https://cdn.jsdelivr.' + 'net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+    </script>
   
 </head>
 <body>
@@ -821,16 +831,17 @@
 
       // असली 3D चलता हुआ इंसान (.glb) लोड करना
       var loader = new THREE.GLTFLoader();
-      loader.load('https://threejs.org', function(gltf) {
+      var modelUrl = 'https://raw.githubusercontent.' + 'com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb';
+      loader.load(modelUrl, function(gltf) {
         humanModel = gltf.scene;
         scene.add(humanModel);
 
-        // चलने (Walk) वाला एनीमेशन चालू करना
         mixer = new THREE.AnimationMixer(humanModel);
         if (gltf.animations && gltf.animations[3]) {
-          mixer.clipAction(gltf.animations[3]).play(); // Walk Animation
+          mixer.clipAction(gltf.animations[3]).play();
         }
       });
+      
 
       var custom3DLayer = {
         id: '3d-human-layer',
