@@ -196,6 +196,8 @@
       <button id="btn-prof" class="menu-item" onclick="selectMenuMode('profile')">👤 प्रोफ़ाइल व आधार/फेस KYC</button>
       <button id="btn-wall" class="menu-item" onclick="selectMenuMode('wallet')">💰 कमाई और हिसाब (Wallet)</button>
       <button id="btn-map-toggle" class="menu-item" onclick="toggleMapFromMenu()">🗺️ 3D लाइव मैप (बंद करें)</button>
+            <button class="menu-item" style="text-align:center; background:rgba(239,68,68,0.15); border-color:rgba(239,68,68,0.4); color:#f87171;" onclick="toggleNavMenu()">✖ मेनू बंद करें</button>
+      
     </div>
   </div>
 
@@ -224,6 +226,12 @@
   <!-- Bottom Interactive Glass Sheet -->
   <div class="sheet">
     <div class="sheet-handle"></div>
+        <!-- Smart Close (✖) Header Bar for Sub-Panels -->
+    <div id="nv-panel-close-bar" style="display:none; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #1e293b;">
+      <span id="nv-panel-title" style="font-size:12px; font-weight:900; color:#fbbf24;">पैनल</span>
+      <button onclick="switchMode('ai')" style="width:28px; height:28px; border-radius:50%; border:1px solid rgba(239,68,68,0.5); background:rgba(239,68,68,0.15); color:#f87171; font-size:13px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center;" title="बंद करें">✖</button>
+    </div>
+
 
     <!-- 1. AI AGENT PANEL (OPENS FIRST) -->
     <div id="panel-ai" style="display:block; padding:2px 0;">
@@ -558,6 +566,15 @@
       var menu = document.getElementById('nv-dropdown');
       menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
     }
+          var closeBar = document.getElementById('nv-panel-close-bar');
+      var pTitle = document.getElementById('nv-panel-title');
+      if (closeBar) {
+        closeBar.style.display = (isWork || isProf || isWall) ? 'flex' : 'none';
+        if (isWork) pTitle.innerText = "🟢 देशी जवान ड्यूटी पैनल";
+        if (isProf) pTitle.innerText = "👤 प्रोफ़ाइल व सत्यापन";
+        if (isWall) pTitle.innerText = "💰 कमाई और हिसाब (Wallet)";
+      }
+    
 
     function selectMenuMode(mode) {
       document.getElementById('nv-dropdown').style.display = 'none';
