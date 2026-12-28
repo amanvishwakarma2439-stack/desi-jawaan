@@ -36,7 +36,6 @@
     @keyframes cutJoin { 0% { clip-path: inset(0 50% 0 50%); letter-spacing: 22px; } 100% { clip-path: inset(0 0% 0 0%); letter-spacing: 4px; } }
     @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
     @keyframes lightFade { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(0.7); opacity: 0; } }
-
     /* Executive Top Command Bar */
     .app-header {
       position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;
@@ -49,7 +48,11 @@
       border: 1px solid transparent; background: #0f172a; color: #cbd5e1;
       font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s;
     }
-    .menu-item.active { background: linear-gradient(90deg, rgba(245,158,11,0.2), rgba(37,99,235,0.2)); border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+    .menu-item.active {
+      background: linear-gradient(90deg, rgba(245,158,11,0.22), rgba(37,99,235,0.22));
+      border-color: rgba(245,158,11,0.5); color: #fbbf24;
+    }
+
     /* 3D Map & Floating Controls */
     #map { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
     .fab-group { position: fixed; top: 88px; right: 12px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
@@ -229,22 +232,26 @@
           <span style="width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#2563eb); display:flex; align-items:center; justify-content:center; font-size:16px;">🤖</span>
           <div>
             <div style="font-size:13px; font-weight:900; color:#fbbf24;">NAVENOVATION AI सहायक</div>
-            <div style="font-size:10px; color:#34d399; font-weight:700;">● स्मार्ट वॉयस और चैट असिस्टेंट</div>
+            <div style="font-size:10px; color:#34d399; font-weight:700;">● लाइव डेटा स्कैनर और वॉयस AI</div>
           </div>
         </div>
-        <button onclick="switchMode('customer')" style="background:#1e293b; border:1px solid rgba(245,158,11,0.4); color:#fbbf24; font-size:11px; font-weight:800; padding:5px 10px; border-radius:10px; cursor:pointer;">🗺️ मैप देखें</button>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-ai-speak" onclick="toggleAISpeak()" style="background:#0f172a; border:1px solid #334155; color:#34d399; font-size:12px; padding:5px 8px; border-radius:9px; cursor:pointer;" title="आवाज़ चालू/बंद">🔊</button>
+          <button onclick="switchMode('customer')" style="background:#1e293b; border:1px solid rgba(245,158,11,0.4); color:#fbbf24; font-size:11px; font-weight:800; padding:5px 10px; border-radius:9px; cursor:pointer;">🗺️ मैप देखें</button>
+        </div>
       </div>
 
       <div id="ai-chat-box" style="background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:10px; height:140px; overflow-y:auto; margin-bottom:8px; display:flex; flex-direction:column; gap:7px;">
         <div style="background:#1e293b; color:#f8fafc; padding:8px 11px; border-radius:12px 12px 12px 2px; font-size:12px; max-width:90%; line-height:1.45; border-left:3px solid #f59e0b;">
-          नमस्ते! मैं <b>Navenovation AI</b> हूँ। बताइए आपको कानपुर में किस काम के लिए देशी जवान चाहिए, या आप खुद काम करना चाहते हैं?
+          नमस्ते! मैं <b>Navenovation AI</b> हूँ। बताइए आपको कानपुर में किस काम के लिए देशी जवान चाहिए, नज़दीकी लाइव जवान पूछें, या अपनी कमाई का हिसाब जानें!
         </div>
       </div>
 
       <div class="chips-row" style="margin-bottom:8px; padding-bottom:2px;">
+        <button class="chip" onclick="askAI('📍 नज़दीकी लाइव जवान कौन है?')">📍 नज़दीकी जवान</button>
         <button class="chip" onclick="askAI('⚡ बिजली मिस्त्री चाहिए')">⚡ बिजली मिस्त्री</button>
         <button class="chip" onclick="askAI('🔧 नल ठीक कराना है')">🔧 नल / प्लंबर</button>
-        <button class="chip" onclick="askAI('🛵 सामान डिलीवरी कराना है')">🛵 डिलीवरी</button>
+        <button class="chip" onclick="askAI('💰 ₹500 में मेरी कमाई कितनी होगी?')">💰 कमाई हिसाब</button>
         <button class="chip" onclick="askAI('🟢 मुझे काम चाहिए')">🟢 काम चाहिए</button>
       </div>
 
@@ -296,6 +303,10 @@
         <span>आपकी कमाई (90%): <b style="color:#34d399;">₹180</b></span>
         <span>Navenovation (10%): <b style="color:#fbbf24;">₹20</b></span>
       </div>
+
+      <button id="btn-live" class="go-btn" onclick="saveWorker()">🟢 अभी लाइव हों (GO LIVE)</button>
+    </div>
+
     <!-- 4. LIVE ORDER TRACKING & OTP PANEL -->
     <div id="panel-booking" style="display:none; text-align:center; padding:6px 0;">
       <div style="background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#34d399; font-size:11px; font-weight:900; padding:4px 12px; border-radius:20px; display:inline-block; margin-bottom:8px;">
@@ -317,7 +328,6 @@
 
     <!-- 5. SMART DIGITAL ID PROFILE + AADHAAR & FACE LOCK PANEL -->
     <div id="panel-profile" style="display:none; padding:4px 0;">
-      <!-- NAVENOVATION डिजिटल ID कार्ड -->
       <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#090d16 100%); border:1.5px solid rgba(245,158,11,0.55); border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 8px 25px rgba(0,0,0,0.6);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <span style="font-family:'Rajdhani',sans-serif; font-size:10px; font-weight:700; letter-spacing:1.5px; color:#fbbf24;">★ NAVENOVATION DIGITAL ID</span>
@@ -346,7 +356,6 @@
         </div>
       </div>
 
-      <!-- पर्सनल डिटेल्स -->
       <div style="background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:11px; margin-bottom:10px;">
         <div class="form-row" style="margin-bottom:8px;">
           <input type="text" id="p-name" class="inp" placeholder="पूरा नाम (जैसे अमन विश्वकर्मा)" />
@@ -357,7 +366,6 @@
         </div>
       </div>
 
-      <!-- आधार कार्ड KYC बॉक्स -->
       <div style="background:#0f172a; border:1px dashed #38bdf8; border-radius:14px; padding:11px; margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
           <span style="font-size:12px; font-weight:900; color:#38bdf8;">🛡️ आधार कार्ड KYC सत्यापन</span>
@@ -372,7 +380,6 @@
         <button type="button" onclick="verifyAadhaarKYC()" style="width:100%; padding:9px; border-radius:10px; border:none; background:#0284c7; color:#fff; font-weight:900; font-size:12px; cursor:pointer;">✅ आधार नंबर और कार्ड सत्यापित करें</button>
       </div>
 
-      <!-- लाइव फेस लॉक बॉक्स -->
       <div style="background:#0f172a; border:1px dashed #10b981; border-radius:14px; padding:11px; margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:7px;">
           <span style="font-size:12px; font-weight:900; color:#34d399;">🤳 रियल फेस लॉक (Face ID Security)</span>
@@ -406,6 +413,7 @@
     </div>
 
   </div>
+
   <script>
     // 1. Load MapLibre GL JS
     var cssLink = document.createElement('link');
@@ -435,6 +443,7 @@
     var isDark = true;
     var is3D = true;
     var savedRouteGeo = null;
+    var cachedLiveWorkers = [];
 
     var styleDark = {
       'version': 8,
@@ -562,7 +571,6 @@
       document.getElementById('btn-map-toggle').innerText = isMapVisible ? '🗺️ 3D लाइव मैप (बंद करें)' : '🗺️ 3D लाइव मैप (चालू करें)';
       if (isMapVisible && map) map.resize();
     }
-
     function switchMode(mode) {
       var isAI = (mode === 'ai');
       var isCust = (mode === 'customer');
@@ -650,7 +658,89 @@
     }
 
     function saveProfile() {
+      var nm = document.getElementById('p-name').value.trim();
+      var ph = document.getElementById('p-phone').value.trim();
+      var ar = document.getElementById('p-area').value.trim() || "बर्रा, कानपुर";
+      if (!nm || ph.length < 10) {
+        alert("कृपया अपना नाम और 10 अंकों का सही मोबाइल नंबर भरें।");
+        return;
+      }
+      localStorage.setItem("dj_name", nm);
+      localStorage.setItem("dj_phone", ph);
+      localStorage.setItem("dj_area", ar);
+      alert("✅ प्रोफ़ाइल सेव हो गई!");
+      switchMode('profile');
+    }
 
+    function goOffline() {
+      var ph = localStorage.getItem("dj_phone") || document.getElementById('p-phone').value.trim();
+      if (!ph || ph.length < 10) { alert("पहले अपनी प्रोफ़ाइल में मोबाइल नंबर सेव करें।"); return; }
+      fetch(FIREBASE_URL + "/workers/" + ph + ".json", { method: 'DELETE' })
+        .then(function() { alert("🔴 आपकी ड्यूटी बंद हो गई है।"); switchMode('customer'); });
+    }
+
+    function previewAadhaar(input) {
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var img = document.getElementById('aadhaar-preview');
+          img.src = e.target.result;
+          img.style.display = 'block';
+          localStorage.setItem("dj_aadhaar_img", e.target.result);
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function verifyAadhaarKYC() {
+      var num = document.getElementById('p-aadhaar').value.trim();
+      var hasImg = document.getElementById('aadhaar-preview').style.display === 'block';
+      if (!/^[2-9]{1}[0-9]{11}$/.test(num)) { alert("❌ कृपया 12 अंकों का सही आधार नंबर दर्ज करें।"); return; }
+      if (!hasImg) { alert("📷 कृपया आधार कार्ड की फ़ोटो भी अपलोड करें।"); return; }
+      var last4 = num.slice(-4);
+      localStorage.setItem("dj_kyc_verified", "true");
+      localStorage.setItem("dj_aadhaar_last4", last4);
+      alert("✅ आधार कार्ड (•••• " + last4 + ") सत्यापित हो गया!");
+      switchMode('profile');
+    }
+
+    var faceStream = null;
+    function startLiveFaceCam() {
+      var camBox = document.getElementById('face-cam-box');
+      var video = document.getElementById('face-video');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { alert("लाइव कैमरा सपोर्ट उपलब्ध नहीं है।"); return; }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+        .then(function(stream) {
+          faceStream = stream;
+          video.srcObject = stream;
+          camBox.style.display = 'block';
+          document.getElementById('btn-start-face').style.display = 'none';
+          document.getElementById('btn-verify-face').style.display = 'block';
+        })
+        .catch(function() { alert("⚠️ कृपया कैमरे की अनुमति (Allow Camera) दें।"); });
+    }
+
+    function captureAndLockFace() {
+      var video = document.getElementById('face-video');
+      if (!video || !video.videoWidth) return;
+      var snap = document.createElement('canvas');
+      snap.width = 240; snap.height = 240;
+      var ctx = snap.getContext('2d');
+      ctx.translate(240, 0); ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, 240, 240);
+      var liveFaceData = snap.toDataURL('image/jpeg', 0.8);
+
+      if (faceStream) { faceStream.getTracks().forEach(function(t) { t.stop(); }); faceStream = null; }
+      document.getElementById('face-cam-box').style.display = 'none';
+      document.getElementById('btn-verify-face').style.display = 'none';
+      document.getElementById('btn-start-face').style.display = 'block';
+      document.getElementById('btn-start-face').innerText = "🔄 चेहरा दोबारा स्कैन करें";
+
+      localStorage.setItem("dj_profile_photo", liveFaceData);
+      localStorage.setItem("dj_face_verified", "true");
+      alert("🔒 आपका लाइव चेहरा सत्यापित होकर प्रोफ़ाइल पर लॉक हो गया है!");
+      switchMode('profile');
+    }
     // 8. Category Filter, Skill Picker & 90/10 Split Calculator
     function filterSkill(chipEl, skillName) {
       var allChips = document.querySelectorAll('.chip');
@@ -696,7 +786,7 @@
       return { meters: m, label: label, eta: mins + " मिनट" };
     }
 
-    // 10. Save Worker Live Location to Firebase Cloud (with Face Lock Security)
+    // 10. Save Worker Live Location to Firebase Cloud
     function saveWorker() {
       var nameVal = document.getElementById('in-name').value.trim();
       var phoneVal = document.getElementById('in-phone').value.trim();
@@ -825,14 +915,7 @@
       var jSkill = document.getElementById('bk-skill').innerText.split('•')[0].trim();
 
       var history = JSON.parse(localStorage.getItem("dj_wallet_history") || "[]");
-      history.unshift({
-        jawaan: jName,
-        skill: jSkill,
-        total: amt,
-        earn: earn,
-        fee: comm,
-        date: new Date().toLocaleDateString('hi-IN')
-      });
+      history.unshift({ jawaan: jName, skill: jSkill, total: amt, earn: earn, fee: comm, date: new Date().toLocaleDateString('hi-IN') });
       localStorage.setItem("dj_wallet_history", JSON.stringify(history));
 
       alert("🎉 काम सफलतापूर्वक पूरा हुआ!\n\n• जवान की कमाई (90%): ₹" + earn + "\n• Navenovation कमीशन (10%): ₹" + comm);
@@ -892,29 +975,6 @@
           mapMarkers.push(uPin);
         }
 
-    // 13. Fetch Live Workers from Firebase Cloud (2-Hour Auto-Expiry)
-    function refreshApp() {
-      function loadCloudWorkers(lat, lng) {
-        userLat = lat;
-        userLng = lng;
-
-        for (var i = 0; i < mapMarkers.length; i++) {
-          mapMarkers[i].remove();
-        }
-        mapMarkers = [];
-
-        if (map) {
-          map.flyTo({ center: [lng, lat], zoom: 16.8, pitch: is3D ? 52 : 0, bearing: -20 });
-
-          var uDiv = document.createElement('div');
-          uDiv.className = 'pin-user';
-          var uPin = new maplibregl.Marker({ element: uDiv })
-            .setLngLat([lng, lat])
-            .setPopup(new maplibregl.Popup({ offset: 18 }).setHTML('<b style="color:#000;">🔵 आपकी लाइव लोकेशन</b>'))
-            .addTo(map);
-          mapMarkers.push(uPin);
-        }
-
         var listBox = document.getElementById('list-workers');
         listBox.innerHTML = '<div style="text-align:center; padding:18px; color:#fbbf24; font-size:13px;">☁️ लाइव देशी जवान खोजे जा रहे हैं...</div>';
 
@@ -937,6 +997,12 @@
               });
             }
 
+            for (var k = 0; k < workers.length; k++) {
+              workers[k].metrics = calcDist(lat, lng, workers[k].lat, workers[k].lng);
+            }
+            workers.sort(function(a, b) { return a.metrics.meters - b.metrics.meters; });
+            cachedLiveWorkers = workers;
+
             if (activeFilter !== "ALL") {
               workers = workers.filter(function(w) { return w.skill === activeFilter; });
             }
@@ -946,11 +1012,6 @@
               listBox.innerHTML = '<div style="text-align:center; padding:22px; color:#94a3b8; font-size:13px;">📍 अभी आपके नज़दीक कोई देशी जवान लाइव नहीं है।</div>';
               return;
             }
-
-            for (var k = 0; k < workers.length; k++) {
-              workers[k].metrics = calcDist(lat, lng, workers[k].lat, workers[k].lng);
-            }
-            workers.sort(function(a, b) { return a.metrics.meters - b.metrics.meters; });
 
             selectWorkerRoute(workers[0].lat, workers[0].lng, 0);
 
@@ -1042,7 +1103,26 @@
       document.getElementById('nv-street-frame').src = "";
     }
 
-    // 16. NAVENOVATION SMART AI AGENT ENGINE (Opens First + Voice + Intent)
+    // 16. SMART & SPEAKING NAVENOVATION AI ASSISTANT
+    var aiVoiceEnabled = true;
+
+    function toggleAISpeak() {
+      aiVoiceEnabled = !aiVoiceEnabled;
+      var btn = document.getElementById('btn-ai-speak');
+      btn.innerText = aiVoiceEnabled ? "🔊" : "🔇";
+      btn.style.color = aiVoiceEnabled ? "#34d399" : "#94a3b8";
+      if (!aiVoiceEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    function speakAIReply(plainText) {
+      if (!aiVoiceEnabled || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      var msg = new SpeechSynthesisUtterance(plainText);
+      msg.lang = 'hi-IN';
+      msg.rate = 1.02;
+      window.speechSynthesis.speak(msg);
+    }
+
     function sendAIMessage() {
       var inp = document.getElementById('ai-input');
       var text = inp.value.trim();
@@ -1054,38 +1134,57 @@
     function askAI(userText) {
       var chat = document.getElementById('ai-chat-box');
       var uBubble = document.createElement('div');
-      uBubble.style.cssText = "align-self:flex-end; background:#2563eb; color:#fff; padding:8px 11px; border-radius:12px 12px 2px 12px; font-size:12px; max-width:85%;";
+      uBubble.style.cssText = "align-self:flex-end; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; padding:8px 12px; border-radius:14px 14px 2px 14px; font-size:12px; max-width:85%; box-shadow:0 4px 12px rgba(37,99,235,0.3);";
       uBubble.innerText = userText;
       chat.appendChild(uBubble);
 
       var q = userText.toLowerCase();
       var reply = "";
+      var speakText = "";
       var targetSkill = null;
       var actionBtnHtml = "";
+      var numMatch = userText.match(/\d+/);
 
-      if (q.includes("बिजली") || q.includes("bijli") || q.includes("पंखा") || q.includes("लाइट") || q.includes("वायर") || q.includes("electric")) {
+      if (q.includes("नज़दीकी") || q.includes("najdiki") || q.includes("पास") || q.includes("कौन है") || q.includes("live")) {
+        if (cachedLiveWorkers && cachedLiveWorkers.length > 0) {
+          var topW = cachedLiveWorkers[0];
+          reply = "अभी आपके सबसे नज़दीक <b>" + topW.name + "</b> (" + topW.skill + ") मात्र <b>" + topW.metrics.label + "</b> दूर लाइव हैं! कुल <b>" + cachedLiveWorkers.length + "</b> जवान ऑनलाइन हैं।";
+          speakText = "अभी आपके सबसे नज़दीक " + topW.name + " मात्र " + topW.metrics.label + " दूर लाइव हैं।";
+          actionBtnHtml = '<button onclick="openWhatsApp(\'' + topW.phone + '\',\'' + topW.name + '\',\'' + topW.skill + '\',' + topW.rate + ')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#10b981; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">💬 सीधे ' + topW.name + ' को बुक करें (₹' + topW.rate + ')</button>';
+        } else {
+          reply = "अभी डेटाबेस में कोई जवान लाइव नहीं दिख रहा है, लेकिन आप खुद <b>काम चाहिए</b> में जाकर लाइव हो सकते हैं!";
+          speakText = "अभी कोई जवान लाइव नहीं दिख रहा है।";
+        }
+      } else if ((q.includes("कमाई") || q.includes("हिसाब") || q.includes("फीस") || q.includes("रुपये") || q.includes("₹")) && numMatch) {
+        var amt = parseInt(numMatch[0], 10);
+        var comm = Math.round(amt * 0.10);
+        var earn = amt - comm;
+        reply = "💰 <b>₹" + amt + "</b> के काम में:<br>• जवान की सीधी कमाई (90%): <b style='color:#34d399;'>₹" + earn + "</b><br>• Navenovation प्लेटफॉर्म शुल्क (10%): <b style='color:#fbbf24;'>₹" + comm + "</b>";
+        speakText = amt + " रुपये के काम में जवान को " + earn + " रुपये मिलेंगे और केवल " + comm + " रुपये प्लेटफॉर्म शुल्क लगेगा।";
+      } else if (q.includes("बिजली") || q.includes("bijli") || q.includes("पंखा") || q.includes("लाइट") || q.includes("electric")) {
         targetSkill = "⚡ बिजली";
-        reply = "समझ गया! आपको <b>⚡ बिजली मिस्त्री</b> की ज़रूरत है। मैंने आपके नज़दीकी लाइव इलेक्ट्रीशियन फ़िल्टर कर दिए हैं।";
+        reply = "समझ गया! आपको <b>⚡ बिजली मिस्त्री</b> चाहिए। मैंने आपके नज़दीकी लाइव इलेक्ट्रीशियन फ़िल्टर कर दिए हैं।";
+        speakText = "मैंने आपके नज़दीकी लाइव बिजली मिस्त्री फ़िल्टर कर दिए हैं।";
       } else if (q.includes("नल") || q.includes("nal") || q.includes("पानी") || q.includes("टंकी") || q.includes("plumb")) {
         targetSkill = "🔧 नल";
         reply = "ठीक है! मैं आपके इलाके में उपलब्ध सबसे नज़दीकी <b>🔧 नल / प्लंबर जवान</b> दिखा रहा हूँ।";
+        speakText = "आपके इलाके में उपलब्ध नल और प्लंबर जवान तैयार हैं।";
       } else if (q.includes("डिलीवरी") || q.includes("delivery") || q.includes("सामान") || q.includes("पार्सल")) {
         targetSkill = "🛵 डिलीवरी";
         reply = "बिल्कुल! तेज़ <b>🛵 डिलीवरी जवान</b> की लाइव लिस्ट तैयार है।";
-      } else if (q.includes("पढ़ाई") || q.includes("ट्यूशन") || q.includes("padhai") || q.includes("teacher")) {
-        targetSkill = "📚 पढ़ाई";
-        reply = "मैंने आपके पास उपलब्ध <b>📚 पढ़ाई / होम ट्यूटर जवान</b> ढूंढ लिए हैं।";
-      } else if (q.includes("काम चाहिए") || q.includes("नौकरी") || q.includes("kaam") || q.includes("जवान बनना") || q.includes("पैसे कमाने")) {
+        speakText = "तेज़ डिलीवरी जवान की लाइव लिस्ट तैयार है।";
+      } else if (q.includes("काम चाहिए") || q.includes("नौकरी") || q.includes("kaam") || q.includes("जवान बनना") || q.includes("खुद काम")) {
         reply = "शानदार! देशी जवान बनकर आप अपनी कमाई का <b>पूरा 90% हिस्सा</b> रखते हैं। ड्यूटी शुरू करने के लिए नीचे दबाएं:";
+        speakText = "शानदार! देशी जवान बनकर आप अपनी कमाई का पूरा 90 प्रतिशत हिस्सा रखते हैं।";
         actionBtnHtml = '<button onclick="switchMode(\'worker\')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#10b981; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">🟢 अभी काम शुरू करें (GO LIVE)</button>';
-      } else if (q.includes("आधार") || q.includes("kyc") || q.includes("फेस") || q.includes("प्रोफ़ाइल") || q.includes("profile")) {
+      } else if (q.includes("आधार") || q.includes("kyc") || q.includes("फेस") || q.includes("प्रोफ़ाइल")) {
         reply = "आप अपनी डिजिटल ID, आधार KYC और लाइव फेस लॉक प्रोफ़ाइल सेक्शन में सेट कर सकते हैं:";
+        speakText = "आप अपनी डिजिटल आईडी, आधार केवाईसी और फेस लॉक प्रोफ़ाइल में सेट कर सकते हैं।";
         actionBtnHtml = '<button onclick="switchMode(\'profile\')" style="margin-top:6px; width:100%; padding:7px; border:none; border-radius:8px; background:#3b82f6; color:#fff; font-weight:900; font-size:11px; cursor:pointer;">👤 प्रोफ़ाइल व फेस लॉक खोलें</button>';
       } else {
         targetSkill = "ALL";
-      } else {
-        targetSkill = "ALL";
         reply = "मैं आपके नज़दीक उपलब्ध सभी लाइव <b>देशी जवानों</b> की सूची खोल रहा हूँ—आप सीधे कॉल या WhatsApp बुक कर सकते हैं।";
+        speakText = "मैं आपके नज़दीक उपलब्ध सभी लाइव देशी जवानों की सूची दिखा रहा हूँ।";
       }
 
       if (targetSkill) {
@@ -1095,11 +1194,12 @@
 
       setTimeout(function() {
         var aiBubble = document.createElement('div');
-        aiBubble.style.cssText = "align-self:flex-start; background:#1e293b; color:#f8fafc; padding:8px 11px; border-radius:12px 12px 12px 2px; font-size:12px; max-width:88%; line-height:1.4; border:1px solid rgba(245,158,11,0.3);";
+        aiBubble.style.cssText = "align-self:flex-start; background:#1e293b; color:#f8fafc; padding:8px 11px; border-radius:14px 14px 14px 2px; font-size:12px; max-width:88%; line-height:1.45; border-left:3px solid #f59e0b;";
         aiBubble.innerHTML = reply + actionBtnHtml;
         chat.appendChild(aiBubble);
         chat.scrollTop = chat.scrollHeight;
-      }, 300);
+        speakAIReply(speakText);
+      }, 280);
     }
 
     function startAIVoice() {
