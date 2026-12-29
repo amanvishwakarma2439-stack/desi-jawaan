@@ -1266,5 +1266,63 @@
       rec.start();
     }
   </script>
+  <!-- ====== यहाँ से आपका नया कैशिंग सिस्टम शुरू होता है ====== -->
+<script>
+  // 1. फ़ोन की लोकल मेमोरी (LocalStorage) में जवानों का डेटा सेव और लोड करना
+  function loadJawaansFast() {
+    const cachedData = localStorage.getItem("nearby_jawaans");
+    if (cachedData) {
+      console.log("कैश से तुरंत डेटा लोड हुआ!");
+      // यहाँ अपने मैप पर पिन दिखाने वाले फ़ंक्शन को कॉल करें
+      if (typeof renderMapMarkers === "function") {
+        renderMapMarkers(JSON.parse(cachedData));
+      }
+    }
+
+    // पीछे से (Background में) Firebase से ताज़ा डेटा लाकर अपडेट करें
+    if (typeof firebase !== "undefined") {
+      firebase.database().ref("jawaans").on("value", (snapshot) => {
+        const freshData = snapshot.val();
+        if (freshData) {
+          localStorage.setItem("nearby_jawaans", JSON.stringify(freshData));
+          if (typeof renderMapMarkers === "function") {
+            renderMapMarkers(freshData);
+          }
+        }
+      });
+    }
+  }
+
+  // 2. सिंगल-फ़ाइल Service Worker (बिना अलग sw.js फ़ाइल बनाए पूरी स्क्रीन को कैश करना)
+  if ("serviceWorker" in navigator) {
+    const swCode = `
+      const CACHE_NAME = "desi-jawaan-cache-v1";
+      self.addEventListener("install", (e) => {
+        e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(["./"])));
+      });
+      self.addEventListener("fetch", (e) => {
+        e.respondWith(
+          caches.match(e.request).then((res) => res || fetch(e.request))
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: "application/javascript" });
+    const swUrl = URL.createObjectURL(blob);
+
+    navigator.serviceWorker.register(swUrl)
+      .then(() => console.log("Desi Jawaan Offline Cache चालू हो गया!"))
+      .catch((err) => console.log("Cache नोट:", err));
+  }
+
+  // 3. ऐप खुलते ही तेज़ लोडिंग शुरू करें
+  window.addEventListener("load", () => {
+    loadJawaansFast();
+  });
+</script>
+<!-- ====== यहाँ कैशिंग सिस्टम समाप्त होता है ====== -->
+
+</body>
+</html>
+
 </body>
 </html>
